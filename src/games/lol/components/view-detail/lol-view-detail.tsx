@@ -8,12 +8,16 @@ import { LolPlayer, Queue } from '@/games/lol/api/lol-types.ts';
 import { useLadderData } from '@/features/views/hooks/useLadderData.ts';
 import { useSaveEntities } from '@/features/views/hooks/useSaveEntities.ts';
 import { SyncErrorDialog } from '@/features/views/components/shared/sync-error-dialog.tsx';
-import { riotIdKey } from '@/games/lol/model/riot-id.ts';
+import { RiotId, riotIdKey } from '@/games/lol/model/riot-id.ts';
 import { LolLadder } from './lol-ladder.tsx';
 import { EditLolView } from './actions/edit-lol-view.tsx';
 import '@/features/views/components/shared/empty-state.css';
 
-const toRiotId = (p: LolPlayer) => ({ name: p.summonerName, tag: p.summonerTag });
+const toRiotId = (p: LolPlayer): RiotId => ({
+  name: p.summonerName,
+  tag: p.summonerTag,
+  alias: p.alias,
+});
 
 export function LolViewDetail() {
   const { viewId } = useParams();

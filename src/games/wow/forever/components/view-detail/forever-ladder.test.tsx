@@ -37,6 +37,7 @@ const character = (
   experience: 0,
   ruleset: 'PvP',
   lastLogin: '2026-11-05T20:00:00Z',
+  alias: null,
   items: [],
   talents: [],
   ...overrides,
@@ -126,6 +127,19 @@ describe('ForeverLadder', () => {
     expect(row.getByText('PvE')).toBeInTheDocument();
     expect(row.getByText('NA')).toBeInTheDocument();
     expect(row.getByText('Level').parentElement).toHaveTextContent('Level 22');
+  });
+
+  it('shows the alias the ladder gives a character beside its name, and none otherwise', () => {
+    render(
+      <ForeverLadder
+        characters={[character('Daxan', 22, { alias: 'Tank' }), character('Riri', 21)]}
+        cachedCharacters={[]}
+        pending={[]}
+      />,
+    );
+
+    expect(within(rowOf('Daxan')).getByTitle('Alias')).toHaveTextContent('Tank');
+    expect(within(rowOf('Riri')).queryByTitle('Alias')).not.toBeInTheDocument();
   });
 
   it('shows how long ago the character last logged in', () => {

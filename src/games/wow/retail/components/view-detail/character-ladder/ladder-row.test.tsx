@@ -34,6 +34,7 @@ const makeProfile = (overrides: Partial<WowProfile> = {}): WowProfile => ({
   race: 'Human',
   faction: 'alliance',
   equippedItemLevel: 330,
+  alias: null,
   mythicPlusBestRuns: [],
   mythicPlusRecentRuns: [],
   mythicPlusRanks: {
@@ -83,6 +84,23 @@ describe('LadderRow', () => {
     expect(screen.getByText('3,000')).toBeInTheDocument();
     expect(screen.queryByText('Syncing…')).not.toBeInTheDocument();
     expect(screen.queryByText('Deleting…')).not.toBeInTheDocument();
+  });
+
+  it('shows the alias the ladder gives the character beside its name', () => {
+    render(
+      <LadderRow
+        index={0}
+        character={makeProfile({ alias: 'The Lich King' })}
+        cachedCharacters={[]}
+        season={null}
+      />,
+    );
+    expect(screen.getByTitle('Alias')).toHaveTextContent('The Lich King');
+  });
+
+  it('shows no alias when the ladder gives the character none', () => {
+    render(<LadderRow index={0} character={makeProfile()} cachedCharacters={[]} season={null} />);
+    expect(screen.queryByTitle('Alias')).not.toBeInTheDocument();
   });
 
   it('shows position improvement when ranked higher than cached', () => {

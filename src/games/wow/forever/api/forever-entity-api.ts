@@ -8,11 +8,12 @@ interface CharactersExistResponse {
   unchecked: CharacterRef[];
 }
 
-export const toEntityRequest = ({ name, surname, region }: CharacterRef) => ({
+export const toEntityRequest = ({ name, surname, region, alias }: CharacterRef) => ({
   type: 'wow_forever',
   name: name.trim(),
   surname: surname.trim(),
   region,
+  alias,
 });
 
 export async function verifyCharacter(character: CharacterRef): Promise<VerifyResult> {

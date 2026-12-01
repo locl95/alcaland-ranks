@@ -147,6 +147,26 @@
   line-height: 1.15;
 }
 
+/* Fills only the room the name leaves, so the name is never cut for it. The gap before
+   it is drawn inside it, so that it goes too when there is no room for the alias. */
+.ladder-character-alias {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: max-content;
+  margin-left: -0.5rem;
+  font-size: 0.75rem;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ladder-character-alias::before {
+  content: '';
+  display: inline-block;
+  width: 0.5rem;
+}
+
 .class-icon,
 .race-icon {
   width: 1.875rem;
@@ -334,6 +354,15 @@
     text-overflow: ellipsis;
     min-width: 0;
     flex-shrink: 1;
+  }
+
+  .ladder-character-alias {
+    margin-left: -0.25rem;
+    font-size: 0.625rem;
+  }
+
+  .ladder-character-alias::before {
+    width: 0.25rem;
   }
 
   .ladder-position-change {

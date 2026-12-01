@@ -221,6 +221,20 @@ th[aria-sort] .lol-sort-btn {
   color: var(--ink-3);
 }
 
+.lol-player-id {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.lol-player-alias {
+  font-size: 0.75rem;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .lol-rank {
   display: flex;
   align-items: center;
@@ -356,6 +370,17 @@ th[aria-sort] .lol-sort-btn {
     max-width: 6.5rem;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  /* Under the name, so the alias does not widen the player column. */
+  .lol-player-id {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .lol-player-alias {
+    max-width: 6.5rem;
+    font-size: 0.6875rem;
   }
 }
 

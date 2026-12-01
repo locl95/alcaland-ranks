@@ -25,6 +25,7 @@ export const foreverCharacter = (
   experience: 1000,
   ruleset: 'PvP',
   lastLogin: '2026-11-05T20:00:00Z',
+  alias: null,
   items: [],
   talents: [],
   ...overrides,
@@ -36,6 +37,7 @@ export interface ForeverEntity {
   name: string;
   surname: string;
   region: string;
+  alias?: string | null;
 }
 
 /** A guild as the app sends it to create a guild ladder. */

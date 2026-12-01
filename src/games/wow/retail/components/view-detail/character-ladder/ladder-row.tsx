@@ -84,6 +84,11 @@ export const LadderRow = memo(function LadderRow({
               <p className="ladder-character-name">
                 {character.name.charAt(0).toUpperCase() + character.name.slice(1)}
               </p>
+              {character.alias && (
+                <span className="ladder-character-alias" title="Alias">
+                  {character.alias}
+                </span>
+              )}
               {showPositionChange && (
                 <span
                   className={`ladder-position-change ${positionChange > 0 ? 'improved' : 'declined'}`}

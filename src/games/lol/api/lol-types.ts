@@ -48,5 +48,6 @@ export interface LolPlayer {
   summonerLevel: number;
   summonerName: string;
   summonerTag: string;
+  alias: string | null;
   leagues: Partial<Record<(typeof QUEUE_KEYS)[Queue], League>>;
 }

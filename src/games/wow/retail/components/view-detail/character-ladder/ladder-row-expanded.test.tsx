@@ -15,6 +15,7 @@ const makeProfile = (score: number | null, quantile: number, rank: number): WowP
   race: 'Human',
   faction: 'alliance',
   equippedItemLevel: 330,
+  alias: null,
   class: 'Warrior',
   spec: 'Fury',
   mythicPlusBestRuns: [],

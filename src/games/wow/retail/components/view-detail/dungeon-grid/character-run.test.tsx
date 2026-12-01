@@ -25,6 +25,7 @@ const makeProfile = (name = 'Arthas', id = 1): WowProfile => ({
   race: 'Human',
   faction: 'alliance',
   equippedItemLevel: 330,
+  alias: null,
   mythicPlusBestRuns: [],
   mythicPlusRecentRuns: [],
   mythicPlusRanks: {

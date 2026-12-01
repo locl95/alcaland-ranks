@@ -1,6 +1,7 @@
 export interface RiotId {
   name: string;
   tag: string;
+  alias?: string | null;
 }
 
 export function parseRiotId(input: string): RiotId | null {

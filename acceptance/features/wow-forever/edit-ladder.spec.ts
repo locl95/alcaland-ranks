@@ -5,7 +5,7 @@ import { LadderRequest, mockLadderBackend } from '../../mocks/ladders';
 import { foreverCharacter, ForeverEntity, mockWowhead } from '../../mocks/wow-forever';
 import { VALID_VIEW_ID } from '../../constants';
 
-const daxan = foreverCharacter('Daxan', 'Windfury', 22);
+const daxan = foreverCharacter('Daxan', 'Windfury', 22, { alias: 'Shaman' });
 const siempre = foreverCharacter('Siempre', 'Tarde', 14);
 const brakk = foreverCharacter('Brakk', 'Ironhide', 31, { region: 'us', guild: 'Horde Forever' });
 
@@ -39,7 +39,7 @@ test.describe('WoW Forever: editing a ladder', () => {
     expect(backend.edited()).toEqual({
       name: 'My Ladder',
       entities: [
-        { type: 'wow_forever', name: 'Daxan', surname: 'Windfury', region: 'eu' },
+        { type: 'wow_forever', name: 'Daxan', surname: 'Windfury', region: 'eu', alias: 'Shaman' },
         { type: 'wow_forever', name: 'Brakk', surname: 'Ironhide', region: 'us' },
       ],
       published: true,

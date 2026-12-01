@@ -39,6 +39,7 @@ const toProfile = ({ id, name, realm, region, profile }: EditableCharacter): Wow
     race: '',
     faction: '',
     equippedItemLevel: 0,
+    alias: null,
     mythicPlusBestRuns: [],
     mythicPlusRanks: {
       overall: { world: 0, region: 0, realm: 0 },
