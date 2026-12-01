@@ -5,7 +5,10 @@ import { LadderRequest, mockLadderBackend } from '../../mocks/ladders';
 import { LolEntity, lolPlayer, mockDataDragon, rankedLeague } from '../../mocks/lol';
 import { VALID_VIEW_ID } from '../../constants';
 
-const faker = lolPlayer('Faker', rankedLeague('CHALLENGER', 'I', 1200), undefined);
+const faker = {
+  ...lolPlayer('Faker', rankedLeague('CHALLENGER', 'I', 1200), undefined),
+  alias: 'GOAT',
+};
 const caps = lolPlayer('Caps', rankedLeague('DIAMOND', 'II', 40), undefined);
 const chovy = lolPlayer('Chovy', rankedLeague('GRANDMASTER', 'I', 900), undefined, 'KR2');
 
@@ -37,7 +40,7 @@ test.describe('League of Legends: editing a ladder', () => {
     expect(backend.edited()).toEqual({
       name: 'My Ladder',
       entities: [
-        { type: 'lol', name: 'Faker', tag: 'EUW' },
+        { type: 'lol', name: 'Faker', tag: 'EUW', alias: 'GOAT' },
         { type: 'lol', name: 'Chovy', tag: 'KR2' },
       ],
       published: true,

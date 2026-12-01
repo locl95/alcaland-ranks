@@ -14,6 +14,7 @@ export const lolPlayer = (
   summonerLevel: 300,
   summonerName: name,
   summonerTag: tag,
+  alias: null,
   leagues: { SOLO_Q: solo, FLEX_Q: flex },
 });
 
@@ -22,6 +23,7 @@ export interface LolEntity {
   type: 'lol';
   name: string;
   tag: string;
+  alias?: string | null;
 }
 
 export const midMatch: LolMatch = {

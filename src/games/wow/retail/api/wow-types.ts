@@ -61,6 +61,7 @@ export interface WowProfile {
   faction: string;
   equippedItemLevel: number;
   guild?: string;
+  alias: string | null;
   mythicPlusRanks: MythicPlusRanks;
   mythicPlusBestRuns: MythicPlusBestRun[];
   mythicPlusRecentRuns: MythicPlusRecentRun[];

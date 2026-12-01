@@ -63,6 +63,7 @@ const makeProfile = (id: number, name: string, score: number | null = 2000): Wow
   race: 'Human',
   faction: 'alliance',
   equippedItemLevel: 330,
+  alias: null,
   mythicPlusBestRuns: [],
   mythicPlusRecentRuns: [],
   mythicPlusRanks: {

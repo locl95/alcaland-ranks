@@ -14,6 +14,7 @@ export const mockCharacter: WowProfile = {
   race: 'Human',
   faction: 'alliance',
   equippedItemLevel: 330,
+  alias: null,
   mythicPlusBestRuns: [],
   mythicPlusRecentRuns: [],
   mythicPlusRanks: {
@@ -29,6 +30,7 @@ export interface WowEntity {
   name: string;
   region: string;
   realm: string;
+  alias?: string | null;
 }
 
 export const mockSeason: Season = {

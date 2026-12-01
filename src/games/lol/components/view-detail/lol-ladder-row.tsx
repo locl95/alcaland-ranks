@@ -32,8 +32,15 @@ export function LolLadderRow({ entry, dataDragonVersion }: Readonly<LolLadderRow
           aria-hidden={true}
         />
       )}
-      <span className="lol-player-name">{player.summonerName}</span>
-      <span className="lol-player-tag">#{player.summonerTag}</span>
+      <span className="lol-player-id">
+        <span className="lol-player-name">{player.summonerName}</span>
+        <span className="lol-player-tag">#{player.summonerTag}</span>
+        {player.alias && (
+          <span className="lol-player-alias" title="Alias">
+            {player.alias}
+          </span>
+        )}
+      </span>
     </>
   );
 

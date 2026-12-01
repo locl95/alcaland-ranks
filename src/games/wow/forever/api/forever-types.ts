@@ -16,6 +16,7 @@ export interface ForeverCharacter {
   experience: number;
   ruleset: string;
   lastLogin: string;
+  alias: string | null;
   // The four below are missing when Blizzard could not be asked and nothing was cached.
   /** Only what is equipped: an empty slot is simply missing. */
   items?: WowItem[] | null;

@@ -50,6 +50,11 @@ export function ForeverLadderRow({ position, entry }: Readonly<ForeverLadderRowP
         <div className="forever-row-info">
           <div className="forever-row-name-line">
             <p className="forever-row-name">{formatCharacterName(character)}</p>
+            {character.alias && (
+              <span className="forever-row-alias" title="Alias">
+                {character.alias}
+              </span>
+            )}
             {standingChange !== null && standingChange !== 0 && (
               <span
                 className={`forever-standing ${standingChange > 0 ? 'forever-standing--up' : 'forever-standing--down'}`}

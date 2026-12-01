@@ -3,13 +3,15 @@ export interface CharacterRef {
   name: string;
   surname: string;
   region: string;
+  alias?: string | null;
 }
 
-/** Just the identifying fields, from a /data row or a form row. */
-export const toCharacterRef = ({ name, surname, region }: CharacterRef): CharacterRef => ({
+/** The identifying fields and the alias, from a /data row or a form row. */
+export const toCharacterRef = ({ name, surname, region, alias }: CharacterRef): CharacterRef => ({
   name,
   surname,
   region,
+  alias,
 });
 
 export const isCompleteCharacter = ({ name, surname }: CharacterRef): boolean =>

@@ -18,6 +18,7 @@ const player = (name: string, solo?: League): LolPlayer => ({
   summonerLevel: 100,
   summonerName: name,
   summonerTag: 'EUW',
+  alias: null,
   leagues: { SOLO_Q: solo },
 });
 

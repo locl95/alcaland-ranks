@@ -52,6 +52,7 @@ const player = (name: string, solo?: League, flex?: League): LolPlayer => ({
   summonerLevel: 100,
   summonerName: name,
   summonerTag: 'EUW',
+  alias: null,
   leagues: { SOLO_Q: solo, FLEX_Q: flex },
 });
 
@@ -163,6 +164,27 @@ describe('LolLadder', () => {
   it('shows each player’s recent form', () => {
     renderLadder();
     expect(screen.getByRole('img', { name: 'Last 1 games: 1 wins, 0 losses' })).toBeInTheDocument();
+  });
+
+  it('shows the alias the ladder gives a player beside their Riot ID, and none otherwise', () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <LolLadder
+          players={[
+            { ...player('Goldie', league('GOLD', 'I', 5)), alias: 'Mid main' },
+            player('Silvy'),
+          ]}
+          cachedPlayers={[]}
+          pending={[]}
+          queue="solo"
+          onQueueChange={vi.fn()}
+        />
+      </QueryClientProvider>,
+    );
+
+    const [goldie, silvy] = screen.getAllByRole('row').slice(1);
+    expect(within(goldie).getByTitle('Alias')).toHaveTextContent('Mid main');
+    expect(within(silvy).queryByTitle('Alias')).not.toBeInTheDocument();
   });
 
   it('lists players being added or removed at the bottom, without stats', () => {

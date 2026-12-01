@@ -53,6 +53,7 @@ const makeProfile = (name: string, id = Date.now() + Math.random()): WowProfile 
   race: 'Human',
   faction: 'alliance',
   equippedItemLevel: 330,
+  alias: null,
   mythicPlusBestRuns: [],
   mythicPlusRecentRuns: [],
   mythicPlusRanks: {
@@ -337,6 +338,24 @@ describe('useViewDetail', () => {
         'tarren-mill',
         'silvermoon',
         'zuljin',
+      ]);
+    });
+
+    it('keeps the aliases the ladder gives its characters, since the PUT replaces them', async () => {
+      const existing = { ...makeProfile('Arthas'), alias: 'The Lich King' };
+      const added = makeNewProfile('Sylvanas');
+
+      const { wrapper, queryClient } = makeWrapper();
+      seedCache(queryClient, [existing]);
+      const { result } = renderHook(() => useViewDetail(VALID_ID), { wrapper });
+
+      await waitFor(() => expect(result.current.profiles).toHaveLength(1));
+      await act(async () => result.current.saveCharacters([existing, added]));
+
+      const [, , request] = mockUserRequest.mock.calls.find(([method]) => method === 'PUT')!;
+      expect(request.entities.map((e: { alias: string | null }) => e.alias)).toEqual([
+        'The Lich King',
+        null,
       ]);
     });
 

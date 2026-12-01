@@ -50,6 +50,7 @@ export function useViewDetail(viewId: string | undefined) {
         region: c.region,
         realm: toRealmSlug(c.realm, c.region),
         type: 'wow',
+        alias: c.alias,
       }),
     },
   );

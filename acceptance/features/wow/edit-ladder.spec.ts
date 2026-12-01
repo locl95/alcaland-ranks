@@ -97,7 +97,13 @@ test.describe('WoW ladder edit', () => {
   });
 });
 
-const arthas: WowProfile = { ...mockCharacter, id: 1, name: 'Arthas', score: 3000 };
+const arthas: WowProfile = {
+  ...mockCharacter,
+  id: 1,
+  name: 'Arthas',
+  score: 3000,
+  alias: 'The Lich King',
+};
 const jaina: WowProfile = { ...mockCharacter, id: 2, name: 'Jaina', score: 2800 };
 const sylvanas: WowProfile = {
   ...mockCharacter,
@@ -141,8 +147,14 @@ test.describe('WoW Retail: editing a ladder', () => {
     expect(backend.edited()).toEqual({
       name: 'My Ladder',
       entities: [
-        { type: 'wow', name: 'Sylvanas', region: 'eu', realm: 'silvermoon' },
-        { type: 'wow', name: 'Arthas', region: 'eu', realm: 'tarren-mill' },
+        { type: 'wow', name: 'Sylvanas', region: 'eu', realm: 'silvermoon', alias: null },
+        {
+          type: 'wow',
+          name: 'Arthas',
+          region: 'eu',
+          realm: 'tarren-mill',
+          alias: 'The Lich King',
+        },
       ],
       published: true,
       featured: false,
