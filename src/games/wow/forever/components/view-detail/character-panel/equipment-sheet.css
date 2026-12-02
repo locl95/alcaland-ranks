@@ -7,6 +7,13 @@
   gap: 0.875rem 1.5rem;
 }
 
+.equipment-sheet--with-model {
+  grid-template-areas:
+    'left model right'
+    'left stats right'
+    'weapons weapons weapons';
+}
+
 .equipment-column {
   display: flex;
   flex-direction: column;
@@ -37,6 +44,13 @@
   .equipment-sheet {
     grid-template-areas:
       'left . right'
+      'weapons weapons weapons'
+      'stats stats stats';
+  }
+
+  .equipment-sheet--with-model {
+    grid-template-areas:
+      'left model right'
       'weapons weapons weapons'
       'stats stats stats';
   }

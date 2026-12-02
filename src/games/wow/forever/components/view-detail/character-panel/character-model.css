@@ -1,0 +1,11 @@
+.character-model {
+  grid-area: model;
+  position: relative;
+  min-height: 20rem;
+  overflow: hidden;
+  cursor: grab;
+}
+
+.character-model:active {
+  cursor: grabbing;
+}

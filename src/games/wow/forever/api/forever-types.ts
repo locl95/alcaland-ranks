@@ -29,6 +29,27 @@ export interface ForeverCharacter {
   pvp?: WowPvp | null;
   /** Missing on characters synced before the backend sent it. */
   professions?: WowProfessions | null;
+  /** What the 3D model is built from. Missing on characters synced before the backend sent it. */
+  appearance?: WowAppearance | null;
+}
+
+export interface WowAppearance {
+  raceId: number;
+  customizations: WowCustomization[];
+  items: WowAppearanceItem[];
+}
+
+export interface WowCustomization {
+  optionId: number;
+  choiceId: number;
+}
+
+export interface WowAppearanceItem {
+  /** Blizzard's slot type: "SHOULDER", "MAIN_HAND"… */
+  slot: string;
+  displayId: number;
+  /** Wowhead's inventory slot id. */
+  inventoryType: number;
 }
 
 export interface WowProfessions {
