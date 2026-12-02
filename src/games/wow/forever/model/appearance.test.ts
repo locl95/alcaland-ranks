@@ -1,33 +1,53 @@
 import { describe, it, expect } from 'vitest';
-import { viewerItems, viewerModelId } from './appearance.ts';
+import { viewerItems, viewerModelId, wornItems } from './appearance.ts';
 
 describe('viewerItems', () => {
   it('puts armour in its inventory type and weapons in the viewer hand slots', () => {
-    const items = viewerItems({
-      raceId: 5,
-      customizations: [],
-      items: [
-        { slot: 'SHOULDER', displayId: 4593, inventoryType: 3 },
-        { slot: 'CHEST', displayId: 12000, inventoryType: 20 },
-        { slot: 'MAIN_HAND', displayId: 28586, inventoryType: 13 },
-        { slot: 'OFF_HAND', displayId: 18000, inventoryType: 14 },
+    const items = viewerItems(
+      [
+        { itemId: 7352, slot: 'SHOULDER' },
+        { itemId: 2105, slot: 'CHEST' },
+        { itemId: 16886, slot: 'MAIN_HAND' },
+        { itemId: 7682, slot: 'OFF_HAND' },
       ],
-    });
+      new Map([
+        [7352, { displayId: 4593, inventoryType: 3 }],
+        [2105, { displayId: 10005, inventoryType: 4 }],
+        [16886, { displayId: 28586, inventoryType: 13 }],
+        [7682, { displayId: 737821, inventoryType: 13 }],
+      ]),
+    );
 
     expect(items).toEqual([
       [3, 4593],
-      [20, 12000],
+      [4, 10005],
       [21, 28586],
-      [22, 18000],
+      [22, 737821],
     ]);
   });
 
-  it('leaves out what the model does not wear', () => {
-    const unseen = ['NECK', 'FINGER_1', 'FINGER_2', 'TRINKET_1', 'TRINKET_2', 'RANGED'].map(
-      (slot) => ({ slot, displayId: 1, inventoryType: 2 }),
+  it('leaves out items whose display could not be found', () => {
+    const items = viewerItems(
+      [
+        { itemId: 7352, slot: 'SHOULDER' },
+        { itemId: 2105, slot: 'CHEST' },
+      ],
+      new Map([[7352, { displayId: 4593, inventoryType: 3 }]]),
     );
 
-    expect(viewerItems({ raceId: 1, customizations: [], items: unseen })).toEqual([]);
+    expect(items).toEqual([[3, 4593]]);
+  });
+});
+
+describe('wornItems', () => {
+  it('leaves out what the model does not wear', () => {
+    const unseen = ['NECK', 'FINGER_1', 'FINGER_2', 'TRINKET_1', 'TRINKET_2', 'RANGED'].map(
+      (slot, index) => ({ itemId: index, slot }),
+    );
+
+    expect(wornItems([...unseen, { itemId: 7352, slot: 'SHOULDER' }])).toEqual([
+      { itemId: 7352, slot: 'SHOULDER' },
+    ]);
   });
 });
 

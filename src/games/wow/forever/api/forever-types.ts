@@ -45,11 +45,9 @@ export interface WowCustomization {
 }
 
 export interface WowAppearanceItem {
+  itemId: number;
   /** Blizzard's slot type: "SHOULDER", "MAIN_HAND"… */
   slot: string;
-  displayId: number;
-  /** Wowhead's inventory slot id. */
-  inventoryType: number;
 }
 
 export interface WowProfessions {

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { WowAppearance } from '@/games/wow/forever/api/forever-types.ts';
-import { viewerItems, viewerModelId } from '@/games/wow/forever/model/appearance.ts';
+import { itemDisplays } from '@/games/wow/forever/api/wowhead-item-api.ts';
+import { viewerItems, viewerModelId, wornItems } from '@/games/wow/forever/model/appearance.ts';
 import {
   destroyModelViewer,
   loadModelViewer,
@@ -25,8 +26,11 @@ export function CharacterModel({ appearance, gender, label }: Readonly<Character
     let viewer: ZamModelViewer | undefined;
     let unmounted = false;
 
-    loadModelViewer()
-      .then(() => {
+    Promise.all([
+      loadModelViewer(),
+      itemDisplays(wornItems(appearance.items).map((item) => item.itemId)),
+    ])
+      .then(([, displays]) => {
         const element = container.current;
         if (!unmounted && element && window.ZamModelViewer && window.jQuery) {
           viewer = new window.ZamModelViewer({
@@ -35,7 +39,7 @@ export function CharacterModel({ appearance, gender, label }: Readonly<Character
             container: window.jQuery(element),
             aspect: element.clientWidth / element.clientHeight,
             hd: false,
-            items: viewerItems(appearance),
+            items: viewerItems(appearance.items, displays),
             models: { id: viewerModelId(appearance.raceId, gender), type: 16 },
             charCustomization: { options: appearance.customizations },
           });
