@@ -37,6 +37,21 @@ describe('viewerItems', () => {
 
     expect(items).toEqual([[3, 4593]]);
   });
+
+  it('leaves out items without display, which would hide the whole body', () => {
+    const items = viewerItems(
+      [
+        { itemId: 1, slot: 'HEAD' },
+        { itemId: 7352, slot: 'SHOULDER' },
+      ],
+      new Map([
+        [1, { displayId: 0, inventoryType: 1 }],
+        [7352, { displayId: 4593, inventoryType: 3 }],
+      ]),
+    );
+
+    expect(items).toEqual([[3, 4593]]);
+  });
 });
 
 describe('wornItems', () => {
