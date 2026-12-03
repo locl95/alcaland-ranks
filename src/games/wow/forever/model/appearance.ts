@@ -11,14 +11,17 @@ const WEAPON_VIEWER_SLOTS = new Map([
 export const wornItems = (items: WowAppearanceItem[]): WowAppearanceItem[] =>
   items.filter((item) => !UNSEEN_SLOTS.has(item.slot));
 
-/** Wowhead's viewer wants [slot, displayId] pairs; its weapon slots are not inventory types. */
+/**
+ * Wowhead's viewer wants [slot, displayId] pairs; its weapon slots are not inventory types.
+ * An item without display (id 0) makes the viewer drop the whole body, so it is left out.
+ */
 export const viewerItems = (
   items: WowAppearanceItem[],
   displays: Map<number, WowheadItemDisplay>,
 ): [number, number][] =>
   wornItems(items).flatMap((item) => {
     const display = displays.get(item.itemId);
-    return display
+    return display && display.displayId > 0
       ? [[WEAPON_VIEWER_SLOTS.get(item.slot) ?? display.inventoryType, display.displayId]]
       : [];
   });
