@@ -25,6 +25,7 @@ const openDaxan = async (page: Page) => {
     pvp: await part('PvP'),
     professions: await part('Professions'),
     equipment: await part('Equipment'),
+    stats: await part('Stats'),
     talents: await part('Talents'),
   };
 };
@@ -66,20 +67,21 @@ test.describe("WoW Forever character panel's layout", () => {
     }
   });
 
-  test('on a phone, stacks PvP, professions, talents, then equipment', async ({ page }) => {
+  test('on a phone, stacks PvP, professions, equipment, stats, then talents', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    const { pvp, professions, equipment, talents } = await openDaxan(page);
+    const { pvp, professions, equipment, stats, talents } = await openDaxan(page);
 
     expect(pvp.y + pvp.height).toBeLessThanOrEqual(professions.y);
-    expect(professions.y + professions.height).toBeLessThanOrEqual(talents.y);
-    expect(talents.y + talents.height).toBeLessThanOrEqual(equipment.y);
+    expect(professions.y + professions.height).toBeLessThanOrEqual(equipment.y);
+    expect(equipment.y + equipment.height).toBeLessThanOrEqual(stats.y);
+    expect(stats.y + stats.height).toBeLessThanOrEqual(talents.y);
   });
 
-  test('on a wide screen, puts PvP beside the professions, over the equipment beside the talents', async ({
+  test('on a wide screen, puts PvP beside the professions, over the equipment beside the talents, over the stats', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    const { pvp, professions, equipment, talents } = await openDaxan(page);
+    const { pvp, professions, equipment, stats, talents } = await openDaxan(page);
 
     expect(pvp.x + pvp.width).toBeLessThanOrEqual(professions.x);
     expect(pvp.y + pvp.height).toBeLessThanOrEqual(equipment.y);
@@ -87,6 +89,11 @@ test.describe("WoW Forever character panel's layout", () => {
     expect(equipment.x + equipment.width).toBeLessThanOrEqual(talents.x);
     expect(talents.y).toBe(equipment.y);
     expect(professions.x).toBe(talents.x);
+    expect(
+      Math.max(equipment.y + equipment.height, talents.y + talents.height),
+    ).toBeLessThanOrEqual(stats.y);
+    expect(stats.x).toBe(equipment.x);
+    expect(stats.x + stats.width).toBe(talents.x + talents.width);
 
     // Wowhead's three trees fit beside the equipment, with no scrolling sideways to reach the last.
     const calc = page.locator('.talent-trees-window');

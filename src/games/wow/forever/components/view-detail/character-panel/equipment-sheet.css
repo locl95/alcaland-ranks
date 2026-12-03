@@ -1,17 +1,13 @@
+/* The model's column keeps its width with no model in it, so the two columns of
+   items stay apart, as in the game. */
 .equipment-sheet {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas:
-    'left stats right'
-    'weapons weapons weapons';
-  gap: 0.875rem 1.5rem;
-}
-
-.equipment-sheet--with-model {
+  grid-template-columns: auto minmax(0, 24rem) auto;
   grid-template-areas:
     'left model right'
-    'left stats right'
     'weapons weapons weapons';
+  justify-content: center;
+  gap: 0.875rem 1.5rem;
 }
 
 .equipment-column {
@@ -28,34 +24,9 @@
   grid-area: right;
 }
 
-.equipment-sheet .character-stats {
-  grid-area: stats;
-}
-
 .equipment-weapons {
   grid-area: weapons;
   display: flex;
   justify-content: center;
   gap: 0.5rem;
-}
-
-/* On a phone the stats would squeeze between the columns: they go below. */
-@media (max-width: 640px) {
-  .equipment-sheet {
-    grid-template-areas:
-      'left . right'
-      'weapons weapons weapons'
-      'stats stats stats';
-  }
-
-  .equipment-sheet--with-model {
-    grid-template-areas:
-      'left model right'
-      'weapons weapons weapons'
-      'stats stats stats';
-  }
-
-  .equipment-sheet .character-stats {
-    margin-top: 0.5rem;
-  }
 }
