@@ -7,7 +7,9 @@ import {
   loadModelViewer,
   MODEL_VIEWER_CONTENT_PATH,
   supportsWebGL,
+  wheelHandler,
   ZamModelViewer,
+  ZOOM_MODIFIER,
 } from './model-viewer.ts';
 import './character-model.css';
 
@@ -21,10 +23,17 @@ interface CharacterModelProps {
 export function CharacterModel({ appearance, gender, label }: Readonly<CharacterModelProps>) {
   const container = useRef<HTMLDivElement>(null);
   const [available, setAvailable] = useState(supportsWebGL);
+  const [zoomHintShown, setZoomHintShown] = useState(false);
 
   useEffect(() => {
     let viewer: ZamModelViewer | undefined;
     let unmounted = false;
+    let hideZoomHint: ReturnType<typeof setTimeout> | undefined;
+    const showZoomHint = () => {
+      setZoomHintShown(true);
+      clearTimeout(hideZoomHint);
+      hideZoomHint = setTimeout(() => setZoomHintShown(false), 1500);
+    };
 
     Promise.all([
       loadModelViewer(),
@@ -42,6 +51,7 @@ export function CharacterModel({ appearance, gender, label }: Readonly<Character
             items: viewerItems(appearance.items, displays),
             models: { id: viewerModelId(appearance.raceId, gender), type: 16 },
             charCustomization: { options: appearance.customizations },
+            wheelEventValidation: wheelHandler(showZoomHint),
           });
         }
       })
@@ -49,11 +59,19 @@ export function CharacterModel({ appearance, gender, label }: Readonly<Character
 
     return () => {
       unmounted = true;
+      clearTimeout(hideZoomHint);
       if (viewer) destroyModelViewer(viewer);
     };
   }, [appearance, gender]);
 
   return available ? (
-    <div ref={container} className="character-model" role="img" aria-label={label} />
+    <div className="character-model">
+      <div ref={container} className="character-model__viewer" role="img" aria-label={label} />
+      <span
+        className={`character-model__zoom-hint${zoomHintShown ? ' character-model__zoom-hint--shown' : ''}`}
+      >
+        Use {ZOOM_MODIFIER} + scroll to zoom
+      </span>
+    </div>
   ) : null;
 }
