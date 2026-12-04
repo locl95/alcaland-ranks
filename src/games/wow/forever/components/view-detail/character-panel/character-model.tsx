@@ -4,6 +4,7 @@ import { itemDisplays } from '@/games/wow/forever/api/wowhead-item-api.ts';
 import { viewerItems, viewerModelId, wornItems } from '@/games/wow/forever/model/appearance.ts';
 import {
   destroyModelViewer,
+  isCharacterLoaded,
   loadModelViewer,
   MODEL_VIEWER_CONTENT_PATH,
   supportsWebGL,
@@ -12,6 +13,8 @@ import {
   ZOOM_MODIFIER,
 } from './model-viewer.ts';
 import './character-model.css';
+
+const LOADING_GIVE_UP_MS = 30000;
 
 interface CharacterModelProps {
   appearance: WowAppearance;
@@ -24,11 +27,23 @@ export function CharacterModel({ appearance, gender, label }: Readonly<Character
   const container = useRef<HTMLDivElement>(null);
   const [available, setAvailable] = useState(supportsWebGL);
   const [zoomHintShown, setZoomHintShown] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let viewer: ZamModelViewer | undefined;
     let unmounted = false;
     let hideZoomHint: ReturnType<typeof setTimeout> | undefined;
+    const loadingStarted = Date.now();
+    const loadingCheck = setInterval(() => {
+      const done =
+        (viewer !== undefined && isCharacterLoaded(viewer)) ||
+        Date.now() - loadingStarted > LOADING_GIVE_UP_MS;
+      if (done) {
+        setLoading(false);
+        clearInterval(loadingCheck);
+      }
+    }, 250);
+    setLoading(true);
     const showZoomHint = () => {
       setZoomHintShown(true);
       clearTimeout(hideZoomHint);
@@ -60,6 +75,7 @@ export function CharacterModel({ appearance, gender, label }: Readonly<Character
     return () => {
       unmounted = true;
       clearTimeout(hideZoomHint);
+      clearInterval(loadingCheck);
       if (viewer) destroyModelViewer(viewer);
     };
   }, [appearance, gender]);
@@ -67,6 +83,9 @@ export function CharacterModel({ appearance, gender, label }: Readonly<Character
   return available ? (
     <div className="character-model">
       <div ref={container} className="character-model__viewer" role="img" aria-label={label} />
+      {loading && (
+        <span className="character-model__loading" role="status" aria-label="Loading 3D model" />
+      )}
       <span
         className={`character-model__zoom-hint${zoomHintShown ? ' character-model__zoom-hint--shown' : ''}`}
       >

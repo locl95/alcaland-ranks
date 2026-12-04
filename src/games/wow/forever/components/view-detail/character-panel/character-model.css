@@ -16,6 +16,26 @@
   min-height: 20rem;
 }
 
+.character-model__loading {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: -1.25rem 0 0 -1.25rem;
+  border: 3px solid var(--rule-soft);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: character-model-loading 0.8s linear infinite;
+}
+
+@keyframes character-model-loading {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .character-model__zoom-hint {
   position: absolute;
   bottom: 0.75rem;
