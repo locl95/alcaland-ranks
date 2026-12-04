@@ -6,19 +6,18 @@ import {
 } from '@/games/wow/forever/constants/equipment-slots.ts';
 import { formatCharacterName } from '@/games/wow/forever/model/character.ts';
 import { itemsBySlot } from '@/games/wow/forever/model/item.ts';
-import { hasOffHandWeapon } from '@/games/wow/forever/model/stats.ts';
-import { CharacterStats } from './character-stats.tsx';
+import { CharacterModel } from './character-model.tsx';
 import { ItemSlot } from './item-slot.tsx';
 import './equipment-sheet.css';
 
-/** The character sheet: armour down both sides, stats between, weapons along the bottom. */
+/** The character sheet: armour down both sides, the model between, weapons along the bottom. */
 export function EquipmentSheet({ character }: Readonly<{ character: ForeverCharacter }>) {
-  const { items, stats } = character;
+  const { items, appearance } = character;
   const label = `Equipment of ${formatCharacterName(character)}`;
 
   if (!items) {
     return (
-      <section className="equipment-sheet" aria-label={label}>
+      <section aria-label={label}>
         <p className="character-panel-missing">Equipment hasn't synced yet.</p>
       </section>
     );
@@ -31,7 +30,13 @@ export function EquipmentSheet({ character }: Readonly<{ character: ForeverChara
   return (
     <section className="equipment-sheet" aria-label={label}>
       <div className="equipment-column equipment-column--left">{slotsOf(LEFT_SLOTS)}</div>
-      {stats && <CharacterStats stats={stats} offHandWeapon={hasOffHandWeapon(items)} />}
+      {appearance && (
+        <CharacterModel
+          appearance={appearance}
+          gender={character.gender}
+          label={`3D model of ${formatCharacterName(character)}`}
+        />
+      )}
       <div className="equipment-column equipment-column--right">{slotsOf(RIGHT_SLOTS)}</div>
       <div className="equipment-weapons">{slotsOf(WEAPON_SLOTS)}</div>
     </section>

@@ -1,21 +1,26 @@
-import { WowStats } from '@/games/wow/forever/api/forever-types.ts';
-import { StatGroup, resistanceLines, statGroups } from '@/games/wow/forever/model/stats.ts';
+import { ForeverCharacter } from '@/games/wow/forever/api/forever-types.ts';
+import { formatCharacterName } from '@/games/wow/forever/model/character.ts';
+import {
+  StatGroup,
+  hasOffHandWeapon,
+  resistanceLines,
+  statGroups,
+} from '@/games/wow/forever/model/stats.ts';
 import './character-stats.css';
 
-interface CharacterStatsProps {
-  stats: WowStats;
-  offHandWeapon: boolean;
-}
-
-/** The game's character pane numbers, in groups, between the two columns of items. */
-export function CharacterStats({ stats, offHandWeapon }: Readonly<CharacterStatsProps>) {
-  const groups: StatGroup[] = [
-    ...statGroups(stats, offHandWeapon),
-    { title: 'Resistances', lines: resistanceLines(stats) },
-  ];
+/** The game's character pane numbers, in groups side by side. */
+export function CharacterStats({ character }: Readonly<{ character: ForeverCharacter }>) {
+  const { stats, items } = character;
+  const groups: StatGroup[] = stats
+    ? [
+        ...statGroups(stats, hasOffHandWeapon(items)),
+        { title: 'Resistances', lines: resistanceLines(stats) },
+      ]
+    : [];
 
   return (
-    <div className="character-stats">
+    <section className="character-stats" aria-label={`Stats of ${formatCharacterName(character)}`}>
+      {!stats && <p className="character-panel-missing">Stats haven't synced yet.</p>}
       {groups.map((group) => (
         <div key={group.title} className={`stat-group stat-group--${group.title.toLowerCase()}`}>
           <h4 className="stat-group-title">{group.title}</h4>
@@ -29,6 +34,6 @@ export function CharacterStats({ stats, offHandWeapon }: Readonly<CharacterStats
           </dl>
         </div>
       ))}
-    </div>
+    </section>
   );
 }

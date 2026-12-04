@@ -1,10 +1,20 @@
-/* Two groups a row, like the game's character pane; resistances run across the
-   bottom as one line of five, since they are read together. */
+/* Equal columns: two, then four as room allows, with resistances across the bottom
+   as one line, since they are read together; with room for five, a column of their own. */
 .character-stats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem 1.5rem;
   align-content: start;
+}
+
+.character-stats .character-panel-missing {
+  grid-column: 1 / -1;
+}
+
+@container (min-width: 40rem) {
+  .character-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .stat-group-title {
@@ -52,4 +62,27 @@
 
 .stat-group--resistances dt {
   font-size: 0.6875rem;
+}
+
+@container (min-width: 60rem) {
+  .character-stats {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .stat-group--resistances {
+    grid-column: auto;
+  }
+
+  .stat-group--resistances dl {
+    display: block;
+  }
+
+  .stat-group--resistances .stat-line {
+    flex-direction: row;
+    gap: 0.75rem;
+  }
+
+  .stat-group--resistances dt {
+    font-size: inherit;
+  }
 }

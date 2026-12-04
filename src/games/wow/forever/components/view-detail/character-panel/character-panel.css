@@ -26,7 +26,7 @@
   }
 }
 
-/* Narrow, one column in reading order: PvP, professions, talents, then the sheet. */
+/* Narrow, one column in reading order: PvP, professions, the sheet, stats, talents. */
 .character-panel-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -36,8 +36,8 @@
 
 /* Once the sheet can have 30rem beside the 44rem Wowhead's three talent trees need
    (talent-trees.css), with the 1.5rem gap between: 30 + 1.5 + 44 = 75.5rem. Then the
-   two short sections side by side on top, the sheet and the talents under them,
-   the sheet on the left. */
+   two short sections side by side on top, the sheet and the talents under them at
+   about the same height, the sheet on the left, and the stats across the bottom. */
 @container (min-width: 75.5rem) {
   .character-panel-layout {
     grid-template-columns: minmax(0, 1fr) minmax(44rem, 1fr);
@@ -51,6 +51,11 @@
   .character-panel-talents {
     grid-column: 2;
     grid-row: 2;
+  }
+
+  .character-panel-stats {
+    grid-column: 1 / -1;
+    grid-row: 3;
   }
 }
 

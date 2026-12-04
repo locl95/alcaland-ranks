@@ -282,7 +282,7 @@ describe('ForeverLadder', () => {
     expect(screen.getByText("These talents can't be shown on Wowhead yet.")).toBeVisible();
   });
 
-  it("shows the character's stats between the items", async () => {
+  it("shows the character's stats", async () => {
     const user = userEvent.setup();
     render(
       <ForeverLadder
@@ -293,12 +293,12 @@ describe('ForeverLadder', () => {
     );
     await user.click(within(rowOf('Daxan')).getByRole('button', { name: /Daxan Test/ }));
 
-    const equipment = screen.getByRole('region', { name: 'Equipment of Daxan Test' });
+    const stats = screen.getByRole('region', { name: 'Stats of Daxan Test' });
     for (const title of ['Core', 'Offensive', 'Defensive', 'Resources', 'Resistances']) {
-      expect(within(equipment).getByRole('heading', { name: title })).toBeVisible();
+      expect(within(stats).getByRole('heading', { name: title })).toBeVisible();
     }
-    expect(within(equipment).getByText('Melee Crit').nextSibling).toHaveTextContent('4.33%');
-    expect(within(equipment).getByText('Rage').nextSibling).toHaveTextContent('100');
+    expect(within(stats).getByText('Melee Crit').nextSibling).toHaveTextContent('4.33%');
+    expect(within(stats).getByText('Rage').nextSibling).toHaveTextContent('100');
   });
 
   it('says what has not synced yet instead of an empty sheet', async () => {
