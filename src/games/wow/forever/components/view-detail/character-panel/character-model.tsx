@@ -7,6 +7,7 @@ import {
   isCharacterLoaded,
   loadModelViewer,
   MODEL_VIEWER_CONTENT_PATH,
+  resizeViewer,
   supportsWebGL,
   wheelHandler,
   ZamModelViewer,
@@ -24,6 +25,7 @@ interface CharacterModelProps {
 
 /** The character in 3D, rotatable, through Wowhead's model viewer. */
 export function CharacterModel({ appearance, gender, label }: Readonly<CharacterModelProps>) {
+  const box = useRef<HTMLDivElement>(null);
   const container = useRef<HTMLDivElement>(null);
   const [available, setAvailable] = useState(supportsWebGL);
   const [zoomHintShown, setZoomHintShown] = useState(false);
@@ -49,6 +51,11 @@ export function CharacterModel({ appearance, gender, label }: Readonly<Character
       clearTimeout(hideZoomHint);
       hideZoomHint = setTimeout(() => setZoomHintShown(false), 1500);
     };
+    const boxElement = box.current;
+    const resizeObserver = new ResizeObserver(() => {
+      if (viewer && boxElement) resizeViewer(viewer, boxElement.clientWidth, boxElement.clientHeight);
+    });
+    if (boxElement) resizeObserver.observe(boxElement);
 
     Promise.all([
       loadModelViewer(),
@@ -76,12 +83,13 @@ export function CharacterModel({ appearance, gender, label }: Readonly<Character
       unmounted = true;
       clearTimeout(hideZoomHint);
       clearInterval(loadingCheck);
+      resizeObserver.disconnect();
       if (viewer) destroyModelViewer(viewer);
     };
   }, [appearance, gender]);
 
   return available ? (
-    <div className="character-model">
+    <div ref={box} className="character-model">
       <div ref={container} className="character-model__viewer" role="img" aria-label={label} />
       {loading && (
         <span className="character-model__loading" role="status" aria-label="Loading 3D model" />

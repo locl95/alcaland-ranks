@@ -47,9 +47,14 @@ export interface ZamModelViewer {
   renderer?: {
     context?: WebGLRenderingContext;
     actors?: { isLoaded(): boolean }[];
+    resize?(width: number, height: number): void;
   };
   destroy(): void;
 }
+
+/** The viewer only follows the window size; its box can change size on its own (layout breakpoints). */
+export const resizeViewer = (viewer: ZamModelViewer, width: number, height: number): void =>
+  viewer.renderer?.resize?.(width, height);
 
 /** The viewer has no load event; its first actor (the character) tells when its model is in. */
 export const isCharacterLoaded = (viewer: ZamModelViewer): boolean =>
