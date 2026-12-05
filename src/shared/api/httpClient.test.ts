@@ -56,6 +56,21 @@ describe('serviceGet', () => {
     });
   });
 
+  it('reads the problem detail from the error body', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValue(
+          makeResponse(409, { status: 409, code: 'GUILD_ALREADY_TRACKED', detail: 'view-1' }),
+        ),
+    );
+    await expect(serviceGet('/views')).rejects.toMatchObject({
+      code: 'GUILD_ALREADY_TRACKED',
+      detail: 'view-1',
+    });
+  });
+
   it('leaves the code undefined when the error has no body', async () => {
     const emptyBody = { ...makeResponse(404), json: () => Promise.reject(new SyntaxError()) };
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(emptyBody));

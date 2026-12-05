@@ -1,5 +1,6 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { CreateDialogProps } from '@/features/views/components/views-page/views-page.tsx';
 import '@/features/views/components/shared/dialog.css';
 import '@/features/views/components/shared/form-controls.css';
@@ -16,6 +17,7 @@ export function CreateForeverView({ onClose, onCreateView }: Readonly<CreateDial
     rows,
     canSubmit,
     errorMessage,
+    trackedViewId,
     isSubmitting,
     updateRow,
     verifyRow,
@@ -68,7 +70,17 @@ export function CreateForeverView({ onClose, onCreateView }: Readonly<CreateDial
                 <p className="form-hint">The whole roster is pulled in for you.</p>
               )}
 
-              {errorMessage && <p className="form-error">{errorMessage}</p>}
+              {errorMessage && (
+                <p className="form-error">
+                  {errorMessage}
+                  {trackedViewId && (
+                    <>
+                      {' '}
+                      <Link to={`/wow-forever/${trackedViewId}`}>Go to it</Link>
+                    </>
+                  )}
+                </p>
+              )}
             </div>
 
             <div className="dialog-footer">

@@ -20,3 +20,8 @@ export const formatLimitError = (err: unknown, noun: string): string | null => {
   if (err.code === 'TOO_MANY_ENTITIES') return `This ladder has more ${noun} than allowed.`;
   return null;
 };
+
+export const existingGuildViewId = (err: unknown): string | null =>
+  err instanceof ApiError && err.code === 'GUILD_ALREADY_TRACKED' ? (err.detail ?? null) : null;
+
+export const formatGuildTrackedMessage = (name: string): string => `${name} already has a ladder.`;

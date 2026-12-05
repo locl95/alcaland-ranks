@@ -44,6 +44,7 @@ describe('useCreateViewForm', () => {
     mockCheckEntitiesExist.mockResolvedValue({ exist: [], nonExisting: [], unchecked: [] });
     mockCheckGuildExists.mockResolvedValue({
       guild: { name: 'frikis y un calvo', realm: 'dun-modr', region: 'eu', blizzardId: 12345 },
+      viewId: null,
     });
   });
 
@@ -554,7 +555,7 @@ describe('useCreateViewForm', () => {
       });
 
       it('marks the row invalid when the response carries a null guild', async () => {
-        mockCheckGuildExists.mockResolvedValue({ guild: null });
+        mockCheckGuildExists.mockResolvedValue({ guild: null, viewId: null });
         const { result } = renderForm();
         act(() => result.current.selectMode('guild'));
         await addGuild(result, 'Nope');
@@ -563,6 +564,38 @@ describe('useCreateViewForm', () => {
         expect(result.current.errorMessage).toBe(
           'Nope was not found. Check the name, realm and region.',
         );
+      });
+
+      it('points to the ladder that already tracks the guild and blocks creating another', async () => {
+        mockCheckGuildExists.mockResolvedValue({
+          guild: { name: 'frikis y un calvo', realm: 'dun-modr', region: 'eu', blizzardId: 12345 },
+          viewId: 'view-frikis',
+        });
+        const { result } = renderForm();
+        act(() => result.current.selectMode('guild'));
+        await addGuild(result);
+
+        expect(result.current.errorMessage).toBe('Frikis y un Calvo already has a ladder.');
+        expect(result.current.trackedViewId).toBe('view-frikis');
+        expect(result.current.canSubmit).toBe(false);
+
+        await act(async () => result.current.handleSubmit(makeSubmitEvent()));
+        expect(mockUserRequest).not.toHaveBeenCalled();
+      });
+
+      it('forgets the existing ladder once the guild is changed', async () => {
+        mockCheckGuildExists.mockResolvedValue({
+          guild: { name: 'frikis y un calvo', realm: 'dun-modr', region: 'eu', blizzardId: 12345 },
+          viewId: 'view-frikis',
+        });
+        const { result } = renderForm();
+        act(() => result.current.selectMode('guild'));
+        const rowId = await addGuild(result);
+
+        act(() => result.current.updateRow(rowId, 'name', 'Otra Guild'));
+
+        expect(result.current.trackedViewId).toBeNull();
+        expect(result.current.errorMessage).toBeNull();
       });
 
       it('marks the row unverified when the lookup itself fails, never valid', async () => {
@@ -593,7 +626,7 @@ describe('useCreateViewForm', () => {
       });
 
       it('is false when the guild does not exist', async () => {
-        mockCheckGuildExists.mockResolvedValue({ guild: null });
+        mockCheckGuildExists.mockResolvedValue({ guild: null, viewId: null });
         const { result } = renderForm();
         act(() => result.current.selectMode('guild'));
         act(() => result.current.setName('My Ladder'));
@@ -653,6 +686,22 @@ describe('useCreateViewForm', () => {
           }),
         );
         expect(onClose).toHaveBeenCalledOnce();
+      });
+
+      it('points to the existing ladder when the backend says the guild is already tracked', async () => {
+        mockUserRequest.mockRejectedValue(
+          new ApiError(409, 'Conflict', 'GUILD_ALREADY_TRACKED', 'view-frikis'),
+        );
+        const { result } = renderForm();
+        act(() => result.current.selectMode('guild'));
+        await addGuild(result);
+
+        await act(async () => result.current.handleSubmit(makeSubmitEvent()));
+
+        expect(result.current.errorMessage).toBe('Frikis y un Calvo already has a ladder.');
+        expect(result.current.trackedViewId).toBe('view-frikis');
+        expect(result.current.canSubmit).toBe(false);
+        expect(onClose).not.toHaveBeenCalled();
       });
 
       it('refuses to submit an unchecked guild', async () => {

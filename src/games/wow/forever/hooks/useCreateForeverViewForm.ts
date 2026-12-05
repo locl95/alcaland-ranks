@@ -3,7 +3,9 @@ import { View } from '@/features/views/model/view.ts';
 import { userRequest } from '@/shared/api/httpClient.ts';
 import { ViewExtraArguments } from '@/features/views/api/view-types.ts';
 import {
+  existingGuildViewId,
   formatDuplicateMessage,
+  formatGuildTrackedMessage,
   formatLimitError,
   formatNotFoundMessage,
 } from '@/features/views/utils.ts';
@@ -36,6 +38,8 @@ export function useCreateForeverViewForm(onClose: () => void, onCreateView: (vie
     notFoundRows,
     duplicate,
     isReady,
+    trackedViewId,
+    trackGuild,
   } = useCharacterRows(isGuild);
 
   const selectMode = (next: CreateMode) => {
@@ -45,6 +49,9 @@ export function useCreateForeverViewForm(onClose: () => void, onCreateView: (vie
     setSubmitError(null);
   };
 
+  const addedCharacters = addedRows.map(toCharacterRef);
+  const ladderName = isGuild ? (addedCharacters[0]?.name.trim() ?? '') : name;
+
   const formatRow = isGuild ? (row: { name: string }) => row.name.trim() : formatCharacterName;
   const errorMessage =
     formatDuplicateMessage(duplicate && formatRow(duplicate)) ??
@@ -52,11 +59,10 @@ export function useCreateForeverViewForm(onClose: () => void, onCreateView: (vie
       notFoundRows.map(formatRow),
       isGuild ? GUILD_NOT_FOUND_HINT : NOT_FOUND_HINT,
     ) ??
+    (trackedViewId && formatGuildTrackedMessage(ladderName)) ??
     submitError;
 
-  const addedCharacters = addedRows.map(toCharacterRef);
-  const ladderName = isGuild ? (addedCharacters[0]?.name.trim() ?? '') : name;
-  const canSubmit = !isSubmitting && !!ladderName.trim() && isReady;
+  const canSubmit = !isSubmitting && !!ladderName.trim() && isReady && !trackedViewId;
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -98,12 +104,16 @@ export function useCreateForeverViewForm(onClose: () => void, onCreateView: (vie
 
       onClose();
     } catch (err) {
-      setSubmitError(
-        formatLimitError(err, 'characters') ??
-          (isGuild
-            ? 'Failed to create guild ladder. Please try again.'
-            : 'Failed to create ladder. Please try again.'),
-      );
+      const existingViewId = isGuild ? existingGuildViewId(err) : null;
+      if (existingViewId) trackGuild(addedCharacters[0], existingViewId);
+      else {
+        setSubmitError(
+          formatLimitError(err, 'characters') ??
+            (isGuild
+              ? 'Failed to create guild ladder. Please try again.'
+              : 'Failed to create ladder. Please try again.'),
+        );
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -117,6 +127,7 @@ export function useCreateForeverViewForm(onClose: () => void, onCreateView: (vie
     rows,
     canSubmit,
     errorMessage,
+    trackedViewId,
     isSubmitting,
     updateRow,
     verifyRow,

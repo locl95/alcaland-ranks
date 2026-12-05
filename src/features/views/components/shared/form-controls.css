@@ -96,6 +96,11 @@
   margin-top: 0.5rem;
 }
 
+.form-error a {
+  color: inherit;
+  text-decoration: underline;
+}
+
 .form-content {
   display: flex;
   flex-direction: column;

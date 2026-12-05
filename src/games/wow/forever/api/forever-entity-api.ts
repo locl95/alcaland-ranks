@@ -1,5 +1,5 @@
 import { serviceRequest } from '@/shared/api/httpClient.ts';
-import { VerifyResult } from '@/features/views/api/view-types.ts';
+import { GuildVerifyResult, VerifyResult } from '@/features/views/api/view-types.ts';
 import { CharacterRef, characterKey } from '@/games/wow/forever/model/character.ts';
 
 interface CharactersExistResponse {
@@ -34,6 +34,7 @@ export async function verifyCharacter(character: CharacterRef): Promise<VerifyRe
 
 interface GuildExistsResponse {
   guild: { type: 'wow_forever'; name: string; region: string; blizzardId: number } | null;
+  viewId: string | null;
 }
 
 /** A guild is named by name + region alone: no surname, and the backend rejects a realm. */
@@ -43,15 +44,19 @@ export const toGuildRequest = ({ name, region }: Pick<CharacterRef, 'name' | 're
   region,
 });
 
-export async function verifyGuild({ name, region }: CharacterRef): Promise<VerifyResult> {
+export async function verifyGuild({ name, region }: CharacterRef): Promise<GuildVerifyResult> {
   try {
-    const { guild } = await serviceRequest<GuildExistsResponse>('POST', '/entities/exists/guild', {
-      game: 'WOW_FOREVER',
-      name: name.trim(),
-      region,
-    });
-    return guild ? 'valid' : 'invalid';
+    const { guild, viewId } = await serviceRequest<GuildExistsResponse>(
+      'POST',
+      '/entities/exists/guild',
+      {
+        game: 'WOW_FOREVER',
+        name: name.trim(),
+        region,
+      },
+    );
+    return { result: guild ? 'valid' : 'invalid', viewId };
   } catch {
-    return 'unverified';
+    return { result: 'unverified', viewId: null };
   }
 }

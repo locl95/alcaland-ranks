@@ -162,7 +162,7 @@ export async function mockLadderBackend<M, E>(
       return reply(route, { exist: entities, nonExisting: [], unchecked: [] });
     }
     if (path === '/entities/exists/guild') {
-      return reply(route, { guild: { ...(body as object), blizzardId: 1 } });
+      return reply(route, { guild: { ...(body as object), blizzardId: 1 }, viewId: null });
     }
     return route.fallback();
   });
