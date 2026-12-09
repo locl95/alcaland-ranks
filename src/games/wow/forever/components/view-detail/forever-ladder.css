@@ -399,9 +399,9 @@ button.forever-row[aria-expanded='true'] .forever-row-chevron {
   .forever-ladder {
     --col-gap: 0.5rem;
     --gain-ilvl: auto;
-    --gain-level: 1.875rem;
+    --gain-level: 2.125rem;
     --col-ilvl: 3rem;
-    --col-level: 3.75rem;
+    --col-level: 4rem;
   }
 
   .forever-col-ilvl {
