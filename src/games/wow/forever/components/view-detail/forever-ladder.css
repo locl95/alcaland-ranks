@@ -47,6 +47,7 @@
 
 .forever-col-level {
   width: var(--col-level);
+  text-align: center;
   padding-right: var(--gain-level);
 }
 
@@ -297,6 +298,7 @@ button.forever-row:hover {
 }
 
 .forever-level {
+  position: relative;
   width: var(--col-level);
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--gain-level);
@@ -310,15 +312,65 @@ button.forever-row:hover {
   line-height: 1.1;
   letter-spacing: -0.02em;
   color: var(--ink);
+  justify-self: center;
 }
 
-/* Bottom right, on the line of the tags, in the quietest ink of the row: a
-   detail to look for, not a third number to compare. The full date is on hover. */
-.forever-last-login {
+.forever-level-xp {
   position: absolute;
-  /* Under the level, past its gain and the chevron. */
-  right: calc(1.75rem + var(--col-chevron) + var(--col-gap) + var(--gain-level));
-  bottom: 0.8125rem;
+  grid-column: 1 / 2;
+  grid-row: 1 / 2;
+  top: calc(100% + 0.1875rem - 0.375rem);
+  left: 0;
+  right: 0;
+  padding: 0.375rem 0;
+}
+
+.forever-level-xp-track {
+  display: block;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--panel-3);
+  overflow: hidden;
+}
+
+.forever-level-xp-fill {
+  display: block;
+  height: 100%;
+  background: var(--xp);
+}
+
+.forever-level-xp-tooltip {
+  display: none;
+  position: absolute;
+  z-index: 1;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  min-width: 0;
+  flex-direction: column;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  cursor: default;
+}
+
+.forever-ladder-rows > li:last-child .forever-level-xp-tooltip {
+  top: auto;
+  bottom: 100%;
+}
+
+@media (hover: hover) {
+  .forever-level-xp:hover .forever-level-xp-tooltip {
+    display: flex;
+  }
+}
+
+.forever-level-xp-amount {
+  color: var(--tooltip-yellow);
+}
+
+.forever-last-login {
+  margin-left: 0.25rem;
   display: inline-flex;
   align-items: center;
   gap: 0.1875rem;
@@ -346,17 +398,19 @@ button.forever-row[aria-expanded='true'] .forever-row-chevron {
 @media (max-width: 640px) {
   .forever-ladder {
     --col-gap: 0.5rem;
-    /* Each header over its number and gain, and the gain takes only the room it needs:
-       no slot kept, the number sits at the edge until a gain pushes it in. */
     --gain-ilvl: auto;
-    --gain-level: auto;
+    --gain-level: 1.875rem;
     --col-ilvl: 3rem;
-    --col-level: 3.5rem;
+    --col-level: 3.75rem;
   }
 
-  .forever-col-ilvl,
+  .forever-col-ilvl {
+    padding-right: 0;
+  }
+
   .forever-col-level {
     padding-right: 0;
+    text-align: right;
   }
 
   .forever-ladder-cols {
@@ -417,9 +471,6 @@ button.forever-row[aria-expanded='true'] .forever-row-chevron {
   }
 
   .forever-last-login {
-    /* Under the level and its gain, which share the column on a phone. */
-    right: calc(0.75rem + var(--col-chevron) + var(--col-gap));
-    bottom: 0.625rem;
     font-size: 0.625rem;
   }
 
