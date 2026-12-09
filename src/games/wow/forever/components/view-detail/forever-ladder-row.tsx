@@ -5,9 +5,11 @@ import { CLASS_COLORS, getClassSlug } from '@/games/wow/class-colors.ts';
 import { getRaceImage } from '@/games/wow/race-images.ts';
 import { formatCharacterName } from '@/games/wow/forever/model/character.ts';
 import { LadderEntry } from '@/games/wow/forever/model/ladder.ts';
+import { formatXp, levelProgress } from '@/games/wow/forever/model/experience.ts';
 import { regionLabel } from '@/games/wow/forever/constants/regions.ts';
 import { compactTimeSince } from '@/games/wow/forever/model/last-login.ts';
 import { CharacterPanel } from './character-panel/character-panel.tsx';
+import './character-panel/game-tooltip.css';
 
 interface ForeverLadderRowProps {
   position: number;
@@ -20,6 +22,7 @@ export function ForeverLadderRow({ position, entry }: Readonly<ForeverLadderRowP
   const raceImage = getRaceImage(character.race, character.gender);
   // Blizzard's render of the face; without one, the race, then the class.
   const portraitFallback = raceImage ?? classIcon;
+  const progress = levelProgress(character.level, character.experience);
   const [open, setOpen] = useState(false);
   const panelId = useId();
 
@@ -74,6 +77,15 @@ export function ForeverLadderRow({ position, entry }: Readonly<ForeverLadderRowP
               {character.ruleset}
             </span>
             <span className="forever-badge">{regionLabel(character.region)}</span>
+            <time
+              className="forever-last-login"
+              dateTime={character.lastLogin}
+              title={`Last login ${new Date(character.lastLogin).toLocaleString()}`}
+            >
+              <Clock size={10} strokeWidth={2.25} aria-hidden />
+              <span className="sr-only">Last login </span>
+              {compactTimeSince(new Date(character.lastLogin), new Date())}
+            </time>
           </div>
         </div>
 
@@ -117,17 +129,26 @@ export function ForeverLadderRow({ position, entry }: Readonly<ForeverLadderRowP
               +{levelGain}
             </span>
           )}
+          {/* A glance only: the amounts are in its tooltip, on hover. */}
+          {progress && (
+            <span className="forever-level-xp" aria-hidden>
+              <span className="forever-level-xp-track">
+                <span
+                  className="forever-level-xp-fill"
+                  style={{ width: `${progress.fraction * 100}%` }}
+                />
+              </span>
+              <span className="forever-level-xp-tooltip game-tooltip">
+                <span className="forever-level-xp-amount">
+                  {formatXp(progress.experience)} / {formatXp(progress.required)} XP
+                </span>
+                <span>
+                  {formatXp(progress.required - progress.experience)} to level {character.level + 1}
+                </span>
+              </span>
+            </span>
+          )}
         </div>
-
-        <time
-          className="forever-last-login"
-          dateTime={character.lastLogin}
-          title={`Last login ${new Date(character.lastLogin).toLocaleString()}`}
-        >
-          <Clock size={10} strokeWidth={2.25} aria-hidden />
-          <span className="sr-only">Last login </span>
-          {compactTimeSince(new Date(character.lastLogin), new Date())}
-        </time>
 
         {open ? (
           <ChevronUp className="forever-row-chevron" aria-hidden={true} />
