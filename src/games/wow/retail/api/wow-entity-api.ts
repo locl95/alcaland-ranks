@@ -1,5 +1,5 @@
 import { serviceRequest } from '@/shared/api/httpClient.ts';
-import { VerifyResult } from '@/features/views/api/view-types.ts';
+import { GuildVerifyResult, VerifyResult } from '@/features/views/api/view-types.ts';
 
 export interface EntityRef {
   name: string;
@@ -27,6 +27,7 @@ export async function checkEntitiesExist(entities: EntityRef[]): Promise<Entitie
 
 export interface GuildExistsResponse {
   guild: { name: string; realm: string; region: string; blizzardId: number } | null;
+  viewId: string | null;
 }
 
 export const entityKey = ({ name, realm, region }: EntityRef): string =>
@@ -44,15 +45,19 @@ export async function verifyEntity(entity: EntityRef): Promise<VerifyResult> {
   }
 }
 
-export async function verifyGuild({ name, region, realm }: EntityRef): Promise<VerifyResult> {
+export async function verifyGuild({ name, region, realm }: EntityRef): Promise<GuildVerifyResult> {
   try {
-    const { guild } = await serviceRequest<GuildExistsResponse>('POST', '/entities/exists/guild', {
-      name: name.trim(),
-      region,
-      realm,
-    });
-    return guild ? 'valid' : 'invalid';
+    const { guild, viewId } = await serviceRequest<GuildExistsResponse>(
+      'POST',
+      '/entities/exists/guild',
+      {
+        name: name.trim(),
+        region,
+        realm,
+      },
+    );
+    return { result: guild ? 'valid' : 'invalid', viewId };
   } catch {
-    return 'unverified';
+    return { result: 'unverified', viewId: null };
   }
 }

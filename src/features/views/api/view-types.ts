@@ -16,6 +16,12 @@ export type Game = 'WOW' | 'LOL' | 'WOW_FOREVER';
 
 export type VerifyResult = 'valid' | 'invalid' | 'unverified';
 
+export interface GuildVerifyResult {
+  result: VerifyResult;
+  /** The view that already tracks this guild. */
+  viewId: string | null;
+}
+
 export interface SimpleView {
   id: string;
   name: string;

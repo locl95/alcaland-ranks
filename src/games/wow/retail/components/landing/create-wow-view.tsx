@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Plus, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { VerificationBadge } from '@/features/views/components/shared/verification-badge.tsx';
 import { hasOpenPopupInside } from '@/features/views/components/shared/dialog.ts';
 import '@/features/views/components/shared/dialog.css';
@@ -25,6 +26,7 @@ export function CreateWowView({ onClose, onCreateView }: Readonly<CreateViewDial
     rows,
     canSubmit,
     errorMessage,
+    trackedViewId,
     isSubmitting,
     updateRow,
     verifyRow,
@@ -119,7 +121,17 @@ export function CreateWowView({ onClose, onCreateView }: Readonly<CreateViewDial
                 <p className="form-hint">The whole roster is pulled in for you.</p>
               )}
 
-              {errorMessage && <p className="form-error">{errorMessage}</p>}
+              {errorMessage && (
+                <p className="form-error">
+                  {errorMessage}
+                  {trackedViewId && (
+                    <>
+                      {' '}
+                      <Link to={`/wow/${trackedViewId}`}>Go to it</Link>
+                    </>
+                  )}
+                </p>
+              )}
             </div>
 
             <div className="dialog-footer">

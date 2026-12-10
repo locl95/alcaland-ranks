@@ -11,8 +11,11 @@ const BASE_URL = `${import.meta.env.VITE_API_HOST}/api`;
 const SERVICE_TOKEN = import.meta.env.VITE_SERVICE_TOKEN;
 
 async function toApiError(response: Response): Promise<ApiError> {
-  const problem = (await response.json().catch(() => null)) as { code?: string } | null;
-  return new ApiError(response.status, response.statusText, problem?.code);
+  const problem = (await response.json().catch(() => null)) as {
+    code?: string;
+    detail?: string;
+  } | null;
+  return new ApiError(response.status, response.statusText, problem?.code, problem?.detail);
 }
 
 export async function serviceGet<T>(endpoint: string, signal?: AbortSignal): Promise<T> {

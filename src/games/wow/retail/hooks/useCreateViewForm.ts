@@ -5,7 +5,9 @@ import { ViewExtraArguments } from '@/features/views/api/view-types.ts';
 import { entityKey, verifyEntity, verifyGuild } from '@/games/wow/retail/api/wow-entity-api.ts';
 import { useEntityRows } from '@/features/views/hooks/useEntityRows.ts';
 import {
+  existingGuildViewId,
   formatDuplicateMessage,
+  formatGuildTrackedMessage,
   formatLimitError,
   formatNotFoundMessage,
 } from '@/features/views/utils.ts';
@@ -31,6 +33,16 @@ export function useCreateViewForm(onClose: () => void, onCreateView: (view: View
   const [mode, setMode] = useState<CreateMode>('characters');
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [trackedViewIds, setTrackedViewIds] = useState<Record<string, string>>({});
+
+  const trackGuild = (guild: CharacterFields, viewId: string) =>
+    setTrackedViewIds((prev) => ({ ...prev, [entityKey(toEntity(guild))]: viewId }));
+
+  const verifyGuildRow = async (fields: CharacterFields) => {
+    const { result, viewId } = await verifyGuild(toEntity(fields));
+    if (viewId) trackGuild(fields, viewId);
+    return result;
+  };
 
   const {
     rows,
@@ -47,7 +59,7 @@ export function useCreateViewForm(onClose: () => void, onCreateView: (view: View
     keyOf: (fields) => (fields.name.trim() && fields.realm ? entityKey(toEntity(fields)) : null),
     isBlank: (fields) => !fields.name.trim(),
     verify: (fields) =>
-      mode === 'guild' ? verifyGuild(toEntity(fields)) : verifyEntity(toEntity(fields)),
+      mode === 'guild' ? verifyGuildRow(fields) : verifyEntity(toEntity(fields)),
     growsOnVerify: mode === 'characters',
   });
 
@@ -58,16 +70,20 @@ export function useCreateViewForm(onClose: () => void, onCreateView: (view: View
     setSubmitError(null);
   };
 
+  const guild = mode === 'guild' ? addedRows[0] : undefined;
+  const trackedViewId = (guild && trackedViewIds[entityKey(toEntity(guild))]) ?? null;
+  const ladderName = mode === 'guild' ? (guild?.name.trim() ?? '') : name;
+
   const errorMessage =
     formatDuplicateMessage(duplicate && duplicate.name.trim()) ??
     formatNotFoundMessage(
       notFoundRows.map((r) => r.name.trim()),
       NOT_FOUND_HINT,
     ) ??
+    (trackedViewId && formatGuildTrackedMessage(ladderName)) ??
     submitError;
 
-  const ladderName = mode === 'guild' ? (addedRows[0]?.name.trim() ?? '') : name;
-  const canSubmit = !isSubmitting && !!ladderName.trim() && isReady;
+  const canSubmit = !isSubmitting && !!ladderName.trim() && isReady && !trackedViewId;
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -114,13 +130,17 @@ export function useCreateViewForm(onClose: () => void, onCreateView: (view: View
 
       onClose();
     } catch (err) {
-      const limitError = formatLimitError(err, 'characters');
-      setSubmitError(
-        limitError ??
-          (mode === 'guild'
-            ? 'Failed to create guild ladder. Please try again.'
-            : 'Failed to create ladder. Please try again.'),
-      );
+      const existingViewId = guild ? existingGuildViewId(err) : null;
+      if (guild && existingViewId) trackGuild(guild, existingViewId);
+      else {
+        const limitError = formatLimitError(err, 'characters');
+        setSubmitError(
+          limitError ??
+            (mode === 'guild'
+              ? 'Failed to create guild ladder. Please try again.'
+              : 'Failed to create ladder. Please try again.'),
+        );
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -134,6 +154,7 @@ export function useCreateViewForm(onClose: () => void, onCreateView: (view: View
     rows,
     canSubmit,
     errorMessage,
+    trackedViewId,
     isSubmitting,
     updateRow: (id: string, field: keyof CharacterFields, value: string) =>
       updateRow(id, { [field]: value }),

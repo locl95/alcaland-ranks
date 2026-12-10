@@ -117,7 +117,7 @@ describe('useCreateForeverViewForm', () => {
       await addCharacter(result, { name });
     };
 
-    beforeEach(() => mockServiceRequest.mockResolvedValue({ guild: TSALAB }));
+    beforeEach(() => mockServiceRequest.mockResolvedValue({ guild: TSALAB, viewId: null }));
 
     it('verifies the guild by name and region alone', async () => {
       const { result } = renderForm();
@@ -133,7 +133,7 @@ describe('useCreateForeverViewForm', () => {
     });
 
     it('blocks submitting a guild Blizzard does not know', async () => {
-      mockServiceRequest.mockResolvedValue({ guild: null });
+      mockServiceRequest.mockResolvedValue({ guild: null, viewId: null });
       const { result } = renderForm();
       await addGuild(result, 'Nope');
 
@@ -162,6 +162,32 @@ describe('useCreateForeverViewForm', () => {
           }),
         }),
       );
+    });
+
+    it('points to the ladder that already tracks the guild instead of creating another', async () => {
+      mockServiceRequest.mockResolvedValue({ guild: TSALAB, viewId: 'view-tsalab' });
+      const { result } = renderForm();
+      await addGuild(result);
+      await submit(result);
+
+      expect(result.current.errorMessage).toBe('TSALAB already has a ladder.');
+      expect(result.current.trackedViewId).toBe('view-tsalab');
+      expect(result.current.canSubmit).toBe(false);
+      expect(mockUserRequest).not.toHaveBeenCalled();
+    });
+
+    it('points to the existing ladder when the backend says the guild is already tracked', async () => {
+      mockUserRequest.mockRejectedValue(
+        new ApiError(409, 'Conflict', 'GUILD_ALREADY_TRACKED', 'view-tsalab'),
+      );
+      const { result } = renderForm();
+      await addGuild(result);
+      await submit(result);
+
+      expect(result.current.errorMessage).toBe('TSALAB already has a ladder.');
+      expect(result.current.trackedViewId).toBe('view-tsalab');
+      expect(result.current.canSubmit).toBe(false);
+      expect(onClose).not.toHaveBeenCalled();
     });
 
     it('clears the guild row when switching back to characters', async () => {
