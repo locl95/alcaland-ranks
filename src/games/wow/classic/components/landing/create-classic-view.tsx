@@ -1,13 +1,16 @@
 import { useRef } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { CreateDialogProps } from '@/features/views/components/views-page/views-page.tsx';
 import { hasOpenPopupInside } from '@/features/views/components/shared/dialog.ts';
 import '@/features/views/components/shared/dialog.css';
 import '@/features/views/components/shared/form-controls.css';
 import { useCreateClassicViewForm } from '@/games/wow/classic/hooks/useCreateClassicViewForm.ts';
 import { CharacterRow } from '@/games/wow/classic/components/shared/character-row.tsx';
+import { CreateModeToggle } from '@/games/wow/components/create-mode-toggle.tsx';
 import { ClassicModeToggle } from './classic-mode-toggle.tsx';
+import './create-classic-view.css';
 
 export function CreateClassicView({ onClose, onCreateView }: Readonly<CreateDialogProps>) {
   const {
@@ -15,9 +18,12 @@ export function CreateClassicView({ onClose, onCreateView }: Readonly<CreateDial
     setName,
     mode,
     selectMode,
+    contents,
+    selectContents,
     rows,
     canSubmit,
     errorMessage,
+    trackedViewId,
     isSubmitting,
     updateRow,
     verifyRow,
@@ -47,20 +53,25 @@ export function CreateClassicView({ onClose, onCreateView }: Readonly<CreateDial
 
           <form className="dialog-form" onSubmit={handleSubmit}>
             <div className="form-content">
-              <ClassicModeToggle mode={mode} onSelect={selectMode} />
-
-              <div className="form-field">
-                <label className="form-label" htmlFor="classic-ladder-name">
-                  Ladder name
-                </label>
-                <input
-                  id="classic-ladder-name"
-                  className="form-input"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g., One life crew"
-                />
+              <div className="classic-create-toggles">
+                <ClassicModeToggle mode={mode} onSelect={selectMode} />
+                <CreateModeToggle mode={contents} onSelect={selectContents} />
               </div>
+
+              {contents === 'characters' && (
+                <div className="form-field">
+                  <label className="form-label" htmlFor="classic-ladder-name">
+                    Ladder name
+                  </label>
+                  <input
+                    id="classic-ladder-name"
+                    className="form-input"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="e.g., One life crew"
+                  />
+                </div>
+              )}
 
               {rows.map((row, index) => (
                 <CharacterRow
@@ -69,13 +80,28 @@ export function CreateClassicView({ onClose, onCreateView }: Readonly<CreateDial
                   mode={mode}
                   status={row.status}
                   canRemove={index < rows.length - 1}
+                  isGuild={contents === 'guild'}
                   onChange={(changes) => updateRow(row.id, changes)}
                   onVerify={() => verifyRow(row.id)}
                   onRemove={() => removeRow(row.id)}
                 />
               ))}
 
-              {errorMessage && <p className="form-error">{errorMessage}</p>}
+              {contents === 'guild' && (
+                <p className="form-hint">The whole roster is pulled in for you.</p>
+              )}
+
+              {errorMessage && (
+                <p className="form-error">
+                  {errorMessage}
+                  {trackedViewId && (
+                    <>
+                      {' '}
+                      <Link to={`/wow-classic/${trackedViewId}`}>Go to it</Link>
+                    </>
+                  )}
+                </p>
+              )}
             </div>
 
             <div className="dialog-footer">
@@ -83,7 +109,13 @@ export function CreateClassicView({ onClose, onCreateView }: Readonly<CreateDial
                 type="submit"
                 className="btn btn-primary"
                 disabled={!canSubmit}
-                title={canSubmit ? undefined : 'Name the ladder and add at least one character'}
+                title={
+                  canSubmit
+                    ? undefined
+                    : contents === 'guild'
+                      ? 'Add a guild'
+                      : 'Name the ladder and add at least one character'
+                }
               >
                 {isSubmitting ? 'Creating...' : 'Create'}
               </button>

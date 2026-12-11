@@ -108,4 +108,64 @@ describe('useCreateClassicViewForm', () => {
     expect(result.current.errorMessage).toBe('This ladder has more characters than allowed.');
     expect(onClose).not.toHaveBeenCalled();
   });
+
+  describe('a guild ladder', () => {
+    const OLYMPUS = { name: 'olympus', realm: 'stitches', region: 'eu', blizzardId: 7 };
+
+    const addGuild = async (result: Form) => {
+      act(() => result.current.selectContents('guild'));
+      await addCharacter(result, { name: 'Olympus', realm: 'stitches' });
+    };
+
+    it('is named after the guild, its only entity', async () => {
+      mockServiceRequest.mockResolvedValue({ guild: OLYMPUS, viewId: null });
+      const { result } = renderForm();
+      await addGuild(result);
+      expect(result.current.rows).toHaveLength(1);
+      await submit(result);
+
+      expect(mockUserRequest).toHaveBeenCalledWith('POST', '/views', {
+        name: 'Olympus',
+        entities: [
+          { type: 'wow', name: 'Olympus', realm: 'stitches', region: 'eu', mode: 'ERA_HARDCORE' },
+        ],
+        published: true,
+        featured: false,
+        game: 'WOW_CLASSIC',
+        extraArguments: { type: 'wow_classic', mode: 'ERA_HARDCORE', isGuild: true },
+      });
+    });
+
+    it('can be created when the guild could not be verified', async () => {
+      mockServiceRequest.mockRejectedValue(new Error('400'));
+      const { result } = renderForm();
+      await addGuild(result);
+
+      expect(result.current.rows[0].status).toBe('unverified');
+      expect(result.current.canSubmit).toBe(true);
+    });
+
+    it('points to the ladder that already tracks the guild instead of creating another', async () => {
+      mockServiceRequest.mockResolvedValue({ guild: OLYMPUS, viewId: 'view-olympus' });
+      const { result } = renderForm();
+      await addGuild(result);
+
+      expect(result.current.errorMessage).toBe('Olympus already has a ladder.');
+      expect(result.current.trackedViewId).toBe('view-olympus');
+      expect(result.current.canSubmit).toBe(false);
+    });
+
+    it('points to the existing ladder when the backend only says so on creating it', async () => {
+      mockServiceRequest.mockResolvedValue({ guild: OLYMPUS, viewId: null });
+      mockUserRequest.mockRejectedValue(
+        new ApiError(409, 'Conflict', 'GUILD_ALREADY_TRACKED', 'view-olympus'),
+      );
+      const { result } = renderForm();
+      await addGuild(result);
+      await submit(result);
+
+      expect(result.current.trackedViewId).toBe('view-olympus');
+      expect(onClose).not.toHaveBeenCalled();
+    });
+  });
 });

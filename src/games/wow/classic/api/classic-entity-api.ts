@@ -1,5 +1,5 @@
 import { serviceRequest } from '@/shared/api/httpClient.ts';
-import { ClassicMode, VerifyResult } from '@/features/views/api/view-types.ts';
+import { ClassicMode, GuildVerifyResult, VerifyResult } from '@/features/views/api/view-types.ts';
 import { CharacterRef, characterKey } from '@/games/wow/classic/model/character.ts';
 
 interface CharactersExistResponse {
@@ -37,5 +37,27 @@ export async function verifyCharacter(
     return 'valid';
   } catch {
     return 'unverified';
+  }
+}
+
+interface GuildExistsResponse {
+  guild: { name: string; realm: string; region: string; blizzardId: number } | null;
+  viewId: string | null;
+}
+
+/** A guild is named as a character is: name + realm, within a region. */
+export async function verifyGuild(
+  { name, realm, region }: CharacterRef,
+  mode: ClassicMode,
+): Promise<GuildVerifyResult> {
+  try {
+    const { guild, viewId } = await serviceRequest<GuildExistsResponse>(
+      'POST',
+      '/entities/exists/guild',
+      { game: 'WOW_CLASSIC', name: name.trim(), region, realm, mode },
+    );
+    return { result: guild ? 'valid' : 'invalid', viewId };
+  } catch {
+    return { result: 'unverified', viewId: null };
   }
 }

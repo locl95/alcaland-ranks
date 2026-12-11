@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { verifyCharacter } from './classic-entity-api.ts';
+import { verifyCharacter, verifyGuild } from './classic-entity-api.ts';
 
 const mockServiceRequest = vi.fn();
 
@@ -39,5 +39,36 @@ describe('verifyCharacter', () => {
   it('is unverified when the request fails', async () => {
     mockServiceRequest.mockRejectedValue(new Error('network'));
     expect(await verifyCharacter(YOLO, 'ERA')).toBe('unverified');
+  });
+});
+
+describe('verifyGuild', () => {
+  const OLYMPUS = { name: ' Olympus ', realm: 'stitches', region: 'eu' };
+  const STORED_GUILD = { name: 'olympus', realm: 'stitches', region: 'eu', blizzardId: 7 };
+
+  beforeEach(() => vi.clearAllMocks());
+
+  it('asks for the guild in the mode of the ladder', async () => {
+    mockServiceRequest.mockResolvedValue({ guild: STORED_GUILD, viewId: null });
+
+    expect(await verifyGuild(OLYMPUS, 'ERA_HARDCORE')).toEqual({ result: 'valid', viewId: null });
+    expect(mockServiceRequest).toHaveBeenCalledWith('POST', '/entities/exists/guild', {
+      game: 'WOW_CLASSIC',
+      name: 'Olympus',
+      region: 'eu',
+      realm: 'stitches',
+      mode: 'ERA_HARDCORE',
+    });
+  });
+
+  it('is invalid when Blizzard does not know the guild', async () => {
+    mockServiceRequest.mockResolvedValue({ guild: null, viewId: null });
+    expect(await verifyGuild(OLYMPUS, 'ERA')).toEqual({ result: 'invalid', viewId: null });
+  });
+
+  // Also what a backend that can't check Classic guilds yet comes to: it answers 400.
+  it('is unverified when the request fails', async () => {
+    mockServiceRequest.mockRejectedValue(new Error('400'));
+    expect(await verifyGuild(OLYMPUS, 'ERA')).toEqual({ result: 'unverified', viewId: null });
   });
 });

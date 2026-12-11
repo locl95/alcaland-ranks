@@ -14,6 +14,8 @@ interface CharacterRowProps {
   mode: ClassicMode;
   status: 'draft' | CheckStatus;
   canRemove: boolean;
+  /** The row names a guild. */
+  isGuild?: boolean;
   onChange: (changes: Partial<CharacterRef>) => void;
   onVerify: () => void;
   onRemove: () => void;
@@ -24,6 +26,7 @@ export function CharacterRow({
   mode,
   status,
   canRemove,
+  isGuild = false,
   onChange,
   onVerify,
   onRemove,
@@ -32,8 +35,8 @@ export function CharacterRow({
     <div className="classic-character-row">
       <input
         className="form-input"
-        placeholder="Name"
-        aria-label="Name"
+        placeholder={isGuild ? 'Guild name' : 'Name'}
+        aria-label={isGuild ? 'Guild name' : 'Name'}
         value={character.name}
         onChange={(e) => onChange({ name: e.target.value })}
       />
@@ -56,7 +59,7 @@ export function CharacterRow({
           <Plus size={16} />
         </button>
       ) : (
-        <VerificationBadge status={status} noun="Character" />
+        <VerificationBadge status={status} noun={isGuild ? 'Guild' : 'Character'} />
       )}
 
       {canRemove && (
