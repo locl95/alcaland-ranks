@@ -1,7 +1,4 @@
-export interface RealmOption {
-  label: string;
-  slug: string;
-}
+import { RealmOption } from '@/games/wow/constants/realm-option.ts';
 
 export const EU_REALMS: RealmOption[] = [
   { label: 'Aegwynn', slug: 'aegwynn' },

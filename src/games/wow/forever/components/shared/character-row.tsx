@@ -4,7 +4,7 @@ import {
   VerificationBadge,
 } from '@/features/views/components/shared/verification-badge.tsx';
 import { CharacterRef, isCompleteCharacter } from '@/games/wow/forever/model/character.ts';
-import { REGIONS } from '@/games/wow/forever/constants/regions.ts';
+import { REGIONS } from '@/games/wow/constants/regions.ts';
 import './character-row.css';
 
 interface CharacterRowProps {

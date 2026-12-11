@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getScoreClass, getScoreTier, ScoreTier } from './utils.ts';
+import { getScoreClass, getScoreTier, realmsOf, ScoreTier } from './utils.ts';
 
 describe('getScoreTier', () => {
   const boundaries: Array<[number, ScoreTier]> = [
@@ -36,5 +36,14 @@ describe('getScoreClass', () => {
   it('names the CSS class after the tier', () => {
     expect(getScoreClass(0)).toBe('score-grey');
     expect(getScoreClass(4500)).toBe('score-orange');
+  });
+});
+
+describe('realmsOf', () => {
+  it('gives each region its own realms', () => {
+    const labels = (region: string) => realmsOf(region).map((realm) => realm.label);
+    expect(labels('eu')).toContain('Sanguino');
+    expect(labels('us')).toContain('Alleria');
+    expect(labels('us')).not.toContain('Sanguino');
   });
 });

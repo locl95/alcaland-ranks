@@ -9,7 +9,7 @@ import {
 } from '@/games/wow/forever/model/character.ts';
 import { useEditForeverViewForm } from '@/games/wow/forever/hooks/useEditForeverViewForm.ts';
 import { CharacterRow } from '@/games/wow/forever/components/shared/character-row.tsx';
-import { regionLabel } from '@/games/wow/forever/constants/regions.ts';
+import { regionLabel } from '@/games/wow/constants/regions.ts';
 import './edit-forever-view.css';
 
 interface EditForeverViewProps {

@@ -1,12 +1,8 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
-import {
-  ForeverCharacter,
-  WowItem,
-  WowStats,
-  WowTalentTree,
-} from '@/games/wow/forever/api/forever-types.ts';
+import { WowItem, WowStats } from '@/games/wow/api/character-types.ts';
+import { ForeverCharacter, WowTalentTree } from '@/games/wow/forever/api/forever-types.ts';
 import { ForeverLadder } from './forever-ladder.tsx';
 
 // Only the Orc has race art here, as if just its files had been added.

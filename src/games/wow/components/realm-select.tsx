@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { EU_REALMS, RealmOption } from '@/games/wow/retail/constants/euRealms.ts';
-import { NA_REALMS } from '@/games/wow/retail/constants/naRealms.ts';
+import { RealmOption } from '@/games/wow/constants/realm-option.ts';
 import './realm-select.css';
 
 interface RealmSelectProps {
+  /** The realms of the chosen region. */
+  realms: RealmOption[];
   region: string;
   realm: string;
   onRegionChange: (region: string) => void;
@@ -29,6 +30,7 @@ const GAP = 4;
 type ListPosition = { left: number; width: number; top?: number; bottom?: number };
 
 export function RealmSelect({
+  realms,
   region,
   realm,
   onRegionChange,
@@ -45,7 +47,6 @@ export function RealmSelect({
   const listId = `${baseId}-listbox`;
   const optionId = (index: number) => `${baseId}-option-${index}`;
 
-  const realms = region === 'us' ? NA_REALMS : EU_REALMS;
   const selectedLabel = realms.find((r) => r.slug === realm)?.label ?? '';
   const matches = useMemo(() => matchRealms(realms, query), [realms, query]);
 

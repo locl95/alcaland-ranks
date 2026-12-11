@@ -3,6 +3,14 @@ import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
 import { RealmSelect } from './realm-select.tsx';
 
+const REALMS = [
+  { label: 'Ambossar', slug: 'ambossar' },
+  { label: 'Sanguino', slug: 'sanguino' },
+  { label: 'Sargeras', slug: 'sargeras' },
+  { label: 'Saurfang', slug: 'saurfang' },
+  { label: 'Tarren Mill', slug: 'tarren-mill' },
+];
+
 const realmOptions = () => within(screen.getByRole('listbox')).getAllByRole('option');
 const realmOption = (name: string) =>
   within(screen.getByRole('listbox')).queryByRole('option', { name });
@@ -10,6 +18,7 @@ const realmOption = (name: string) =>
 const renderSelect = (props: Partial<React.ComponentProps<typeof RealmSelect>> = {}) =>
   render(
     <RealmSelect
+      realms={REALMS}
       region="eu"
       realm=""
       onRegionChange={vi.fn()}
@@ -27,8 +36,8 @@ describe('RealmSelect', () => {
       expect(onRealmChange).toHaveBeenCalledWith('');
     });
 
-    it('offers NA realms when the region is us', async () => {
-      renderSelect({ region: 'us' });
+    it('offers the realms it is given', async () => {
+      renderSelect({ realms: [{ label: 'Alleria', slug: 'alleria' }], region: 'us' });
       await userEvent.click(screen.getByLabelText('Realm'));
       expect(realmOption('Alleria')).toBeInTheDocument();
       expect(realmOption('Sanguino')).not.toBeInTheDocument();
@@ -172,7 +181,13 @@ describe('RealmSelect', () => {
       const onDialogEscape = vi.fn();
       render(
         <div onKeyDown={(e) => e.key === 'Escape' && onDialogEscape()}>
-          <RealmSelect region="eu" realm="" onRegionChange={vi.fn()} onRealmChange={vi.fn()} />
+          <RealmSelect
+            realms={REALMS}
+            region="eu"
+            realm=""
+            onRegionChange={vi.fn()}
+            onRealmChange={vi.fn()}
+          />
         </div>,
       );
 
@@ -191,6 +206,7 @@ describe('RealmSelect', () => {
       render(
         <form onSubmit={onSubmit}>
           <RealmSelect
+            realms={REALMS}
             region="eu"
             realm=""
             onRegionChange={vi.fn()}
@@ -213,6 +229,7 @@ describe('RealmSelect', () => {
         <div>
           <button>outside</button>
           <RealmSelect
+            realms={REALMS}
             region="eu"
             realm=""
             onRegionChange={vi.fn()}

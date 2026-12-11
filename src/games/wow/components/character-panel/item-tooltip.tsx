@@ -1,7 +1,7 @@
 import { CSSProperties } from 'react';
-import { WowItem } from '@/games/wow/forever/api/forever-types.ts';
-import { ITEM_QUALITY_COLORS } from '@/games/wow/forever/constants/item-quality.ts';
-import { formatEnchantment, slotLabel } from '@/games/wow/forever/model/item.ts';
+import { WowItem } from '@/games/wow/api/character-types.ts';
+import { ITEM_QUALITY_COLORS } from '@/games/wow/constants/item-quality.ts';
+import { formatEnchantment, slotLabel } from '@/games/wow/model/item.ts';
 import { SellPrice } from './sell-price.tsx';
 import './item-tooltip.css';
 

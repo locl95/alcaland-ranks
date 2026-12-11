@@ -8,8 +8,9 @@ import '@/features/views/components/shared/dialog.css';
 import '@/features/views/components/shared/form-controls.css';
 import './create-wow-view.css';
 import { View } from '@/features/views/model/view.ts';
-import { RealmSelect } from '@/games/wow/retail/components/landing/realm-select.tsx';
+import { RealmSelect } from '@/games/wow/components/realm-select.tsx';
 import { useCreateViewForm } from '@/games/wow/retail/hooks/useCreateViewForm.ts';
+import { realmsOf } from '@/games/wow/retail/utils.ts';
 import { CreateModeToggle } from '@/games/wow/components/create-mode-toggle.tsx';
 
 interface CreateViewDialogProps {
@@ -81,6 +82,7 @@ export function CreateWowView({ onClose, onCreateView }: Readonly<CreateViewDial
                   />
 
                   <RealmSelect
+                    realms={realmsOf(row.region)}
                     region={row.region}
                     realm={row.realm}
                     onRegionChange={(v) => updateRow(row.id, 'region', v)}

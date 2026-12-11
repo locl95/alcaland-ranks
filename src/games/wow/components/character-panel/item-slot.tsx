@@ -1,7 +1,7 @@
 import { CSSProperties } from 'react';
-import { WowItem } from '@/games/wow/forever/api/forever-types.ts';
-import { EMPTY_SLOT_IMAGES } from '@/games/wow/forever/assets/gear-images.ts';
-import { ITEM_QUALITY_COLORS } from '@/games/wow/forever/constants/item-quality.ts';
+import { WowItem } from '@/games/wow/api/character-types.ts';
+import { EMPTY_SLOT_IMAGES } from '@/games/wow/assets/gear-images.ts';
+import { ITEM_QUALITY_COLORS } from '@/games/wow/constants/item-quality.ts';
 import { GameTooltip } from './game-tooltip.tsx';
 import { ItemTooltip } from './item-tooltip.tsx';
 import './item-slot.css';

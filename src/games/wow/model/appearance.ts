@@ -1,4 +1,4 @@
-import { WowAppearanceItem } from '@/games/wow/forever/api/forever-types.ts';
+import { WowAppearanceItem } from '@/games/wow/api/character-types.ts';
 import { WowheadItemDisplay } from '@/games/wow/wowhead-item.ts';
 
 const UNSEEN_SLOTS = new Set(['NECK', 'FINGER_1', 'FINGER_2', 'TRINKET_1', 'TRINKET_2', 'RANGED']);

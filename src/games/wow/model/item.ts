@@ -1,4 +1,4 @@
-import { WowItem } from '@/games/wow/forever/api/forever-types.ts';
+import { WowItem } from '@/games/wow/api/character-types.ts';
 
 export const itemsBySlot = (items: WowItem[]): Map<string, WowItem> =>
   new Map(items.map((item) => [item.slot, item]));

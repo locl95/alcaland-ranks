@@ -16,7 +16,7 @@ const notFound = (name: string, realm = 'tarren-mill') => ({
   unchecked: [],
 });
 
-vi.mock('@/games/wow/retail/components/landing/realm-select.tsx', () => ({
+vi.mock('@/games/wow/components/realm-select.tsx', () => ({
   RealmSelect: ({
     region,
     realm,

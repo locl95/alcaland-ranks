@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { WowAppearance } from '@/games/wow/forever/api/forever-types.ts';
-import { itemDisplays } from '@/games/wow/forever/api/wowhead-item-api.ts';
-import { viewerItems, viewerModelId, wornItems } from '@/games/wow/forever/model/appearance.ts';
+import { WowAppearance } from '@/games/wow/api/character-types.ts';
+import { WowheadEnv } from '@/games/wow/wowhead-item.ts';
+import { itemDisplays } from '@/games/wow/api/wowhead-item-api.ts';
+import { viewerItems, viewerModelId, wornItems } from '@/games/wow/model/appearance.ts';
 import {
   destroyModelViewer,
   isCharacterLoaded,
   loadModelViewer,
-  MODEL_VIEWER_CONTENT_PATH,
+  modelContentUrl,
   resizeViewer,
   supportsWebGL,
   wheelHandler,
@@ -21,10 +22,11 @@ interface CharacterModelProps {
   appearance: WowAppearance;
   gender: string;
   label: string;
+  env: WowheadEnv;
 }
 
 /** The character in 3D, rotatable, through Wowhead's model viewer. */
-export function CharacterModel({ appearance, gender, label }: Readonly<CharacterModelProps>) {
+export function CharacterModel({ appearance, gender, label, env }: Readonly<CharacterModelProps>) {
   const box = useRef<HTMLDivElement>(null);
   const container = useRef<HTMLDivElement>(null);
   const [available, setAvailable] = useState(supportsWebGL);
@@ -53,20 +55,24 @@ export function CharacterModel({ appearance, gender, label }: Readonly<Character
     };
     const boxElement = box.current;
     const resizeObserver = new ResizeObserver(() => {
-      if (viewer && boxElement) resizeViewer(viewer, boxElement.clientWidth, boxElement.clientHeight);
+      if (viewer && boxElement)
+        resizeViewer(viewer, boxElement.clientWidth, boxElement.clientHeight);
     });
     if (boxElement) resizeObserver.observe(boxElement);
 
     Promise.all([
       loadModelViewer(),
-      itemDisplays(wornItems(appearance.items).map((item) => item.itemId)),
+      itemDisplays(
+        env,
+        wornItems(appearance.items).map((item) => item.itemId),
+      ),
     ])
       .then(([, displays]) => {
         const element = container.current;
         if (!unmounted && element && window.ZamModelViewer && window.jQuery) {
           viewer = new window.ZamModelViewer({
             type: 2,
-            contentPath: `${window.location.origin}${MODEL_VIEWER_CONTENT_PATH}`,
+            contentPath: modelContentUrl(env),
             container: window.jQuery(element),
             aspect: element.clientWidth / element.clientHeight,
             hd: false,
@@ -86,7 +92,7 @@ export function CharacterModel({ appearance, gender, label }: Readonly<Character
       resizeObserver.disconnect();
       if (viewer) destroyModelViewer(viewer);
     };
-  }, [appearance, gender]);
+  }, [appearance, gender, env]);
 
   return available ? (
     <div ref={box} className="character-model">

@@ -1,4 +1,4 @@
-import { WowItem, WowStats } from '@/games/wow/forever/api/forever-types.ts';
+import { WowItem, WowStats } from '@/games/wow/api/character-types.ts';
 
 export interface StatLine {
   label: string;

@@ -15,7 +15,7 @@ import {
   formatCharacterName,
   toCharacterRef,
 } from '@/games/wow/forever/model/character.ts';
-import { regionLabel } from '@/games/wow/forever/constants/regions.ts';
+import { regionLabel } from '@/games/wow/constants/regions.ts';
 import { ForeverLadder } from './forever-ladder.tsx';
 import { EditForeverView } from './actions/edit-forever-view.tsx';
 import '@/features/views/components/shared/empty-state.css';

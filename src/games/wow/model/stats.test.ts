@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { WowItem, WowStats } from '@/games/wow/forever/api/forever-types.ts';
+import { WowItem, WowStats } from '@/games/wow/api/character-types.ts';
 import { hasOffHandWeapon, resistanceLines, statGroups } from './stats.ts';
 
 // A level 13 warrior, as the backend sends it.

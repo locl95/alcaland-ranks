@@ -5,11 +5,11 @@ import { CLASS_COLORS, getClassSlug } from '@/games/wow/class-colors.ts';
 import { getRaceImage } from '@/games/wow/race-images.ts';
 import { formatCharacterName } from '@/games/wow/forever/model/character.ts';
 import { LadderEntry } from '@/games/wow/forever/model/ladder.ts';
-import { formatXp, levelProgress } from '@/games/wow/forever/model/experience.ts';
-import { regionLabel } from '@/games/wow/forever/constants/regions.ts';
-import { compactTimeSince } from '@/games/wow/forever/model/last-login.ts';
+import { formatXp, levelProgress } from '@/games/wow/model/experience.ts';
+import { regionLabel } from '@/games/wow/constants/regions.ts';
+import { compactTimeSince } from '@/games/wow/model/last-login.ts';
 import { CharacterPanel } from './character-panel/character-panel.tsx';
-import './character-panel/game-tooltip.css';
+import '@/games/wow/components/character-panel/game-tooltip.css';
 
 interface ForeverLadderRowProps {
   position: number;

@@ -1,5 +1,5 @@
-import { WowPrice } from '@/games/wow/forever/api/forever-types.ts';
-import { COIN_IMAGES } from '@/games/wow/forever/assets/coin-images.ts';
+import { WowPrice } from '@/games/wow/api/character-types.ts';
+import { COIN_IMAGES } from '@/games/wow/assets/coin-images.ts';
 import './sell-price.css';
 
 const COINS = ['gold', 'silver', 'copper'] as const;

@@ -1,4 +1,5 @@
-import { WowCustomization } from '@/games/wow/forever/api/forever-types.ts';
+import { WowCustomization } from '@/games/wow/api/character-types.ts';
+import { WowheadEnv } from '@/games/wow/wowhead-item.ts';
 
 interface ZamModelViewerOptions {
   type: number;
@@ -73,9 +74,16 @@ declare global {
 }
 
 const JQUERY_URL = 'https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js';
-export const MODEL_VIEWER_CONTENT_PATH = '/modelviewer/classicplus/';
+const CONTENT_PATHS: Record<WowheadEnv, string> = {
+  classic: '/modelviewer/classic/',
+  forever: '/modelviewer/classicplus/',
+};
 const VIEWER_VERSION = '35ee72d';
-const VIEWER_URL = `${MODEL_VIEWER_CONTENT_PATH}deployment/viewer/${VIEWER_VERSION}/viewer.min.js`;
+// The same script for every game: only the content it loads differs.
+const VIEWER_URL = `${CONTENT_PATHS.classic}deployment/viewer/${VIEWER_VERSION}/viewer.min.js`;
+
+export const modelContentUrl = (env: WowheadEnv): string =>
+  `${window.location.origin}${CONTENT_PATHS[env]}`;
 
 const loadScript = (src: string) =>
   new Promise<void>((resolve, reject) => {

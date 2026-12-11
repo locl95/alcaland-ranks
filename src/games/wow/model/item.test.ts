@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { WowItem } from '@/games/wow/forever/api/forever-types.ts';
+import { WowItem } from '@/games/wow/api/character-types.ts';
 import { formatEnchantment, itemsBySlot, slotLabel } from './item.ts';
 
 describe('itemsBySlot', () => {

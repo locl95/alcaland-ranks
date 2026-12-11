@@ -64,7 +64,11 @@ and the ladder's toolbar: its
 name search (`components/ladder-search.tsx`, matching via `name-search.ts`, case- and
 accent-insensitive), the class filter (`icon-filter.tsx`), `ladder-toolbar.tsx`,
 `ladder-no-results.tsx`, and the sortable column headers (`sort-header.tsx`, with the
-sort state in `column-sort.ts`). Each game sorts its own rows in its `model/ladder.ts`.
+sort state in `column-sort.ts`). It also holds what the Classic-era games say of a character
+the same way: the types (`api/character-types.ts`), the equipment sheet with its item
+tooltips and Wowhead's 3D model (`components/character-panel/`, told which game's content to
+load by a `WowheadEnv`), and the stats, XP and talent-build logic (`model/`). `RealmSelect`
+takes the realms to offer, as each game has its own. Each game sorts its own rows in its `model/ladder.ts`.
 Spec icons go by Retail's spec names; Forever maps the two Classic trees renamed since
 (Combat, Feral Combat). Race art goes by the character's gender (`getRaceImage`); a
 filter, which takes in both, uses one icon per race (`getRaceFilterImage`), alternating
