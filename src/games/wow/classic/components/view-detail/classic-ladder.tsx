@@ -1,8 +1,14 @@
 import { useMemo, useState } from 'react';
+import { PendingEntity } from '@/features/views/hooks/useSaveEntities.ts';
 import { useEntityPage } from '@/features/views/hooks/useEntityPage.ts';
 import { usePageSize } from '@/features/views/hooks/usePageSize.ts';
 import { Pager } from '@/features/views/components/shared/pager.tsx';
 import { ClassicCharacter } from '@/games/wow/classic/api/classic-types.ts';
+import {
+  CharacterRef,
+  characterKey,
+  formatCharacterName,
+} from '@/games/wow/classic/model/character.ts';
 import {
   DEFAULT_SORT,
   LadderSort,
@@ -15,15 +21,21 @@ import { LadderSearch } from '@/games/wow/components/ladder-search.tsx';
 import { LadderNoResults } from '@/games/wow/components/ladder-no-results.tsx';
 import { ClassFilter } from './class-filter.tsx';
 import { ClassicLadderRow } from './classic-ladder-row.tsx';
+import { ClassicPendingRow } from './classic-pending-row.tsx';
 import { SortColumn } from './sort-column.tsx';
 import './classic-ladder.css';
 
 interface ClassicLadderProps {
   characters: ClassicCharacter[];
   cachedCharacters: ClassicCharacter[];
+  pending: PendingEntity<CharacterRef>[];
 }
 
-export function ClassicLadder({ characters, cachedCharacters }: Readonly<ClassicLadderProps>) {
+export function ClassicLadder({
+  characters,
+  cachedCharacters,
+  pending,
+}: Readonly<ClassicLadderProps>) {
   const entries = useMemo(
     () => buildLadder(characters, cachedCharacters),
     [characters, cachedCharacters],
@@ -45,6 +57,11 @@ export function ClassicLadder({ characters, cachedCharacters }: Readonly<Classic
       ),
     [entries, classes, search, sort],
   );
+  // A pending character has no class yet, so it can only match an unfiltered ladder.
+  const visiblePending =
+    classes.length > 0
+      ? []
+      : pending.filter(({ entity }) => matchesName(formatCharacterName(entity), search));
   // Sized by the whole ladder, so the options hold still while the filters narrow it.
   const pageSize = usePageSize(entries.length);
   const { pageItems, pagination } = useEntityPage(visibleEntries, pageSize.rowsPerPage);
@@ -98,9 +115,12 @@ export function ClassicLadder({ characters, cachedCharacters }: Readonly<Classic
           {pageItems.map(({ entry }) => (
             <ClassicLadderRow key={entry.character.id} entry={entry} />
           ))}
+          {visiblePending.map(({ entity, status }) => (
+            <ClassicPendingRow key={characterKey(entity)} character={entity} status={status} />
+          ))}
         </tbody>
       </table>
-      {visibleEntries.length === 0 && <LadderNoResults />}
+      {visibleEntries.length === 0 && visiblePending.length === 0 && <LadderNoResults />}
       <Pager label="Ladder pages" pagination={pagination} pageSize={pageSize} />
     </section>
   );

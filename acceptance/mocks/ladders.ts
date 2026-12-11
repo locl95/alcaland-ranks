@@ -42,6 +42,8 @@ interface Options<M> {
   /** Who owns the ladder; null answers 403, as for someone else's ladder. */
   owner?: string | null;
   isGuild?: boolean;
+  /** The ladder's settings, for a game that has its own; by default, only whether it is a guild's. */
+  extraArguments?: ViewExtraArguments;
 }
 
 /**
@@ -71,7 +73,7 @@ const CREATED_ID = 'created-ladder';
 
 export async function mockLadderBackend<M, E>(
   page: Page,
-  { game, ladders, members = [], membersBefore = [], owner = 'testuser', isGuild = false }: Options<M>,
+  { game, ladders, members = [], membersBefore = [], owner = 'testuser', isGuild = false, extraArguments }: Options<M>,
 ): Promise<LadderBackend<M, E>> {
   const sent: { method: string; path: string; body: unknown }[] = [];
   const bodyOf = <T>(method: string, path: string) =>
@@ -117,7 +119,7 @@ export async function mockLadderBackend<M, E>(
       if (owner === null) return route.fulfill({ status: 403 });
       return reply<ViewResponse>(route, {
         owner,
-        extraArguments: isGuild ? { type: 'wow', isGuild: true } : null,
+        extraArguments: extraArguments ?? (isGuild ? { type: 'wow', isGuild: true } : null),
       });
     }
     if (path === `/views/${VALID_VIEW_ID}` && method === 'PUT') {

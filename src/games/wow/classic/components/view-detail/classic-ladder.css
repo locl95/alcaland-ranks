@@ -49,6 +49,17 @@
   background: #eff6ff;
 }
 
+.classic-row--pending {
+  background: #f3f4f6;
+}
+
+.classic-pending {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
 .classic-table tbody .classic-cell-avatar {
   width: 5rem;
   padding: 0;

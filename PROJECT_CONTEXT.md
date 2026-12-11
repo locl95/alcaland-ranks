@@ -81,7 +81,9 @@ one mode, Era or Hardcore, set when it is created and sent in `extraArguments`. 
 Blizzard's namespace, so the wrong mode isn't rejected by the backend: `constants/realms.ts` offers
 each its own realms (from Blizzard's realm status; update it by hand if Blizzard opens or closes
 one). `/data` names the realm, requests take its slug: `toRealmSlug`. Its rows go by Blizzard's
-id, because a dead Hardcore character's name can be taken again.
+id, because a dead Hardcore character's name can be taken again. An edit sends the `blizzardId` of
+the members that stay: the backend looks a Hardcore character up by name otherwise, and drops one
+that Blizzard no longer has.
 Its talents open in Wowhead's calculator from `model/talent-trees.json`, which
 `scripts/classic-talent-trees.mjs` regenerates.
 A game must not import another game (ESLint enforces it); a Warcraft game may import
@@ -113,7 +115,7 @@ A game's URL slug and the name the backend expects in `?game=` can differ
   concern** (`useViewsData`, `useSyncView`; WoW: `useViewDetail`, `useCreateViewForm`,
   `useEditViewForm`, `useStaticData`; LoL: `useCreateLolViewForm`, `useEditLolViewForm`;
   Forever: `useCreateForeverViewForm`, `useEditForeverViewForm`; Classic:
-  `useCreateClassicViewForm`). Shared by every game
+  `useCreateClassicViewForm`, `useEditClassicViewForm`). Shared by every game
   but WoW: `useLadderData` (a ladder's rows and snapshot) and `useEditEntitiesForm` (the
   edit dialog). Saving a ladder edit is shared by all: `useSaveEntities`.
 - `src/features/views/components/shared/` — cross-screen UI parts and their mechanics
@@ -193,7 +195,7 @@ realm field well inside the animation's duration.
 
 Every modal (`create-wow-view`, `edit-view`, `sync-error-dialog`, `create-lol-view`,
 `edit-lol-view`, `matchup-dialog`, `create-forever-view`, `edit-forever-view`,
-`create-classic-view`) is
+`create-classic-view`, `edit-classic-view`) is
 `Dialog.Root` → `Dialog.Portal` → `Dialog.Overlay` + `Dialog.Content`. Focus trap, focus
 restore, scroll lock (`react-remove-scroll`), `aria-modal`, Escape and outside-click all
 come from Radix. `dialog.css` is **look only** — it exists so they cannot drift

@@ -72,6 +72,7 @@ describe('ClassicLadder', () => {
       <ClassicLadder
         characters={[character('Yolo', 22, { id: 1 }), character('Brakk', 14, { id: 2 })]}
         cachedCharacters={[character('Yolo', 10, { id: 1 }), character('Brakk', 12, { id: 2 })]}
+        pending={[]}
       />,
     );
 
@@ -89,6 +90,7 @@ describe('ClassicLadder', () => {
           character('Maxed', 60),
         ]}
         cachedCharacters={[]}
+        pending={[]}
       />,
     );
 
@@ -108,6 +110,7 @@ describe('ClassicLadder', () => {
           character('Gone', 10, { isDead: true }),
         ]}
         cachedCharacters={[]}
+        pending={[]}
       />,
     );
 
@@ -127,6 +130,7 @@ describe('ClassicLadder', () => {
           character('Huni', 10, { characterClass: 'Hunter' }),
         ]}
         cachedCharacters={[]}
+        pending={[]}
       />,
     );
     const filter = screen.getByRole('group', { name: 'Class' });
@@ -153,6 +157,7 @@ describe('ClassicLadder', () => {
           }),
         ]}
         cachedCharacters={[character('Yolo', 22, { id: 1, equippedItemLevel: 18 })]}
+        pending={[]}
       />,
     );
     const details = screen.getByRole('button', { name: 'Details of Yolo' });
@@ -181,6 +186,7 @@ describe('ClassicLadder', () => {
       <ClassicLadder
         characters={[character('Yolo', 22, { isSelfFound: true })]}
         cachedCharacters={[]}
+        pending={[]}
       />,
     );
     await userEvent.click(screen.getByRole('button', { name: 'Self-Found Adventurer' }));
@@ -200,6 +206,7 @@ describe('ClassicLadder', () => {
           }),
         ]}
         cachedCharacters={[]}
+        pending={[]}
       />,
     );
     await userEvent.click(screen.getByText('Yolo'));
@@ -207,8 +214,28 @@ describe('ClassicLadder', () => {
     expect(screen.getByText("These talents can't be shown on Wowhead yet.")).toBeInTheDocument();
   });
 
+  it('shows who is syncing or being deleted, until a class filter leaves them out', async () => {
+    render(
+      <ClassicLadder
+        characters={[character('Yolo', 22)]}
+        cachedCharacters={[]}
+        pending={[
+          { entity: { name: 'Brakk', realm: 'stitches', region: 'eu' }, status: 'syncing' },
+          { entity: { name: 'Gone', realm: 'stitches', region: 'eu' }, status: 'deleting' },
+        ]}
+      />,
+    );
+    expect(rowOf('Brakk')).toHaveTextContent('Syncing…');
+    expect(rowOf('Gone')).toHaveTextContent('Deleting…');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Warrior' }));
+    expect(screen.queryByText('Brakk')).not.toBeInTheDocument();
+  });
+
   it('says so when nobody matches', async () => {
-    render(<ClassicLadder characters={[character('Yolo', 22)]} cachedCharacters={[]} />);
+    render(
+      <ClassicLadder characters={[character('Yolo', 22)]} cachedCharacters={[]} pending={[]} />,
+    );
     await userEvent.type(screen.getByRole('searchbox'), 'nobody');
     expect(screen.getByText('No characters match.')).toBeInTheDocument();
   });
@@ -222,6 +249,7 @@ describe('ClassicLadder', () => {
           character('Huni', 10, { characterClass: 'Hunter' }),
         ]}
         cachedCharacters={[]}
+        pending={[]}
       />,
     );
 

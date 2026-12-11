@@ -18,6 +18,7 @@ const GUILD_JOURNEYS = ['guild-ladder'];
 const GAMES: Record<string, string[]> = {
   wow: [...LADDER_JOURNEYS, ...GUILD_JOURNEYS],
   'wow-forever': [...LADDER_JOURNEYS, ...GUILD_JOURNEYS],
+  'wow-classic': LADDER_JOURNEYS,
   lol: LADDER_JOURNEYS,
 };
 
