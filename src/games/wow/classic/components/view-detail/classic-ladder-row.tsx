@@ -1,9 +1,9 @@
 import { useId, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
-import { CLASS_IMAGES, getClassImageKey } from '@/games/wow/class-images.ts';
-import { getRaceImage } from '@/games/wow/race-images.ts';
+import { CheckSquare, ChevronDown, Square } from 'lucide-react';
 import { LadderEntry } from '@/games/wow/classic/model/ladder.ts';
+import { CharacterIcons } from './character-icons.tsx';
 import { CharacterMarks } from './character-marks.tsx';
+import { CharacterPortrait } from './character-portrait.tsx';
 import { LevelCell } from './level-cell.tsx';
 import { CharacterPanel } from './character-panel/character-panel.tsx';
 
@@ -17,37 +17,33 @@ const formatLastLogin = (lastLogin: string) =>
     second: '2-digit',
   });
 
-export function ClassicLadderRow({ entry }: Readonly<{ entry: LadderEntry }>) {
+interface ClassicLadderRowProps {
+  entry: LadderEntry;
+  /** While two characters are being picked to compare: whether this is one, and how to pick it. */
+  selection: { selected: boolean; onToggle: () => void } | null;
+}
+
+export function ClassicLadderRow({ entry, selection }: Readonly<ClassicLadderRowProps>) {
   const { character, standingChange, levelGain } = entry;
-  const classIcon = CLASS_IMAGES[getClassImageKey(character.characterClass)];
-  const raceImage = getRaceImage(character.race, character.gender);
-  // Blizzard's render of the face; without one, the race, then the class.
-  const portraitFallback = raceImage ?? classIcon;
   const [open, setOpen] = useState(false);
   const panelId = useId();
 
-  const avatar = (
-    <img
-      src={character.avatar ?? portraitFallback}
-      alt=""
-      onError={(e) => (e.currentTarget.src = portraitFallback)}
-    />
-  );
-  const icons = (
-    <div className="classic-icons">
-      <img src={classIcon} alt={character.characterClass} title={character.characterClass} />
-      {raceImage && <img src={raceImage} alt={character.race} title={character.race} />}
-    </div>
-  );
+  const color = selection?.selected
+    ? 'selected'
+    : character.faction === 'Horde'
+      ? 'horde'
+      : 'alliance';
 
   return (
     <>
       {/* Clicking anywhere on the row opens it; the chevron is its button for the keyboard. */}
       <tr
-        className={`classic-row classic-row--${character.faction === 'Horde' ? 'horde' : 'alliance'}`}
-        onClick={() => setOpen((wasOpen) => !wasOpen)}
+        className={`classic-row classic-row--${color}`}
+        onClick={selection ? selection.onToggle : () => setOpen((wasOpen) => !wasOpen)}
       >
-        <td className="classic-cell-avatar">{avatar}</td>
+        <td className="classic-cell-avatar">
+          <CharacterPortrait character={character} />
+        </td>
         <td className="classic-cell-character">
           <div className="classic-character">
             <div className="classic-character-who">
@@ -77,21 +73,37 @@ export function ClassicLadderRow({ entry }: Readonly<{ entry: LadderEntry }>) {
             </div>
           </div>
         </td>
-        <td className="classic-cell-class">{icons}</td>
+        <td className="classic-cell-class">
+          <CharacterIcons character={character} />
+        </td>
         <LevelCell
           level={character.level}
           experience={character.experience}
           levelGain={levelGain}
         />
         <td className="classic-cell-chevron">
-          <button
-            type="button"
-            aria-label={`Details of ${character.name}`}
-            aria-expanded={open}
-            aria-controls={panelId}
-          >
-            <ChevronDown aria-hidden={true} />
-          </button>
+          {selection ? (
+            <button
+              type="button"
+              aria-label={`Compare ${character.name}`}
+              aria-pressed={selection.selected}
+            >
+              {selection.selected ? (
+                <CheckSquare aria-hidden={true} />
+              ) : (
+                <Square aria-hidden={true} />
+              )}
+            </button>
+          ) : (
+            <button
+              type="button"
+              aria-label={`Details of ${character.name}`}
+              aria-expanded={open}
+              aria-controls={panelId}
+            >
+              <ChevronDown aria-hidden={true} />
+            </button>
+          )}
         </td>
       </tr>
       {open && (
@@ -99,8 +111,8 @@ export function ClassicLadderRow({ entry }: Readonly<{ entry: LadderEntry }>) {
           <td colSpan={5} className="classic-cell-panel">
             {/* What a phone has no columns for. */}
             <div className="classic-panel-identity">
-              {avatar}
-              {icons}
+              <CharacterPortrait character={character} />
+              <CharacterIcons character={character} />
             </div>
             <CharacterPanel id={panelId} entry={entry} />
           </td>

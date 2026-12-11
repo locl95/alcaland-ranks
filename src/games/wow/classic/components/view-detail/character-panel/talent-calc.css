@@ -14,6 +14,10 @@
   border: 0;
 }
 
+.talent-calc--small iframe {
+  height: 430px;
+}
+
 .talent-calc p {
   padding: 1rem;
 }

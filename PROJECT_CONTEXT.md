@@ -85,7 +85,8 @@ id, because a dead Hardcore character's name can be taken again. An edit sends t
 the members that stay: the backend looks a Hardcore character up by name otherwise, and drops one
 that Blizzard no longer has.
 Its talents open in Wowhead's calculator from `model/talent-trees.json`, which
-`scripts/classic-talent-trees.mjs` regenerates.
+`scripts/classic-talent-trees.mjs` regenerates. Two of its characters can be compared
+(`components/view-detail/compare/`), which no other game has.
 A game must not import another game (ESLint enforces it); a Warcraft game may import
 `src/games/wow/`, and that code must not import any one Warcraft game.
 A game's URL slug and the name the backend expects in `?game=` can differ

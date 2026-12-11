@@ -21,6 +21,7 @@ import { LadderSearch } from '@/games/wow/components/ladder-search.tsx';
 import { LadderNoResults } from '@/games/wow/components/ladder-no-results.tsx';
 import { ClassFilter } from './class-filter.tsx';
 import { ClassicLadderRow } from './classic-ladder-row.tsx';
+import { CompareCharacters } from './compare/compare-characters.tsx';
 import { ClassicPendingRow } from './classic-pending-row.tsx';
 import { SortColumn } from './sort-column.tsx';
 import './classic-ladder.css';
@@ -43,6 +44,9 @@ export function ClassicLadder({
   const [search, setSearch] = useState('');
   const [classes, setClasses] = useState<string[]>([]);
   const [sort, setSort] = useState<LadderSort>(DEFAULT_SORT);
+  // The ids picked to compare; null when not picking. Both picked, `comparing` opens them.
+  const [picked, setPicked] = useState<number[] | null>(null);
+  const [comparing, setComparing] = useState(false);
   const visibleEntries = useMemo(
     () =>
       sortLadder(
@@ -70,6 +74,29 @@ export function ClassicLadder({
     setSort((s) => toggleSort(s, key));
     pagination.goFirst();
   };
+
+  const togglePicked = (id: number) =>
+    setPicked((ids) => {
+      if (!ids) return ids;
+      if (ids.includes(id)) return ids.filter((other) => other !== id);
+      return ids.length < 2 ? [...ids, id] : ids;
+    });
+  // Looked up every time: a sync may have brought them up to date, or taken one away.
+  const [first, second] = (picked ?? []).flatMap((id) => characters.filter((c) => c.id === id));
+
+  if (comparing && first && second) {
+    return (
+      <section className="classic-ladder" aria-label="Character comparison">
+        <CompareCharacters
+          characters={[first, second]}
+          onClose={() => {
+            setComparing(false);
+            setPicked(null);
+          }}
+        />
+      </section>
+    );
+  }
 
   return (
     <section className="classic-ladder" aria-label="Ladder">
@@ -113,7 +140,16 @@ export function ClassicLadder({
         </thead>
         <tbody>
           {pageItems.map(({ entry }) => (
-            <ClassicLadderRow key={entry.character.id} entry={entry} />
+            <ClassicLadderRow
+              key={entry.character.id}
+              entry={entry}
+              selection={
+                picked && {
+                  selected: picked.includes(entry.character.id),
+                  onToggle: () => togglePicked(entry.character.id),
+                }
+              }
+            />
           ))}
           {visiblePending.map(({ entity, status }) => (
             <ClassicPendingRow key={characterKey(entity)} character={entity} status={status} />
@@ -122,6 +158,24 @@ export function ClassicLadder({
       </table>
       {visibleEntries.length === 0 && visiblePending.length === 0 && <LadderNoResults />}
       <Pager label="Ladder pages" pagination={pagination} pageSize={pageSize} />
+      {characters.length > 1 && (
+        <div className="classic-compare">
+          <button
+            type="button"
+            onClick={() => {
+              setPicked(picked ? null : []);
+              setComparing(false);
+            }}
+          >
+            {picked ? 'Cancel' : 'Compare Characters'}
+          </button>
+          {first && second && (
+            <button type="button" className="classic-compare-go" onClick={() => setComparing(true)}>
+              Compare
+            </button>
+          )}
+        </div>
+      )}
     </section>
   );
 }

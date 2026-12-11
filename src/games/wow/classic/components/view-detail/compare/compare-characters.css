@@ -1,0 +1,98 @@
+.compare {
+  padding: 1rem;
+}
+
+.compare-close {
+  padding: 0.25rem 0.75rem;
+  border: none;
+  border-radius: 0.25rem;
+  background: #dc2626;
+  color: #fff;
+  cursor: pointer;
+}
+
+/* The stats between the two characters: beside them, or on a narrow screen, one under the other. */
+.compare-layout {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  padding: 1rem;
+  text-align: center;
+}
+
+.compare-character:first-child {
+  grid-column: 1;
+}
+
+.compare-character:nth-child(2) {
+  grid-column: 3;
+}
+
+.compare-stats {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+.compare-name {
+  font-size: 1.25rem;
+}
+
+.compare-identity {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.compare-identity > img {
+  width: 4rem;
+  height: 4rem;
+  border-radius: 0.25rem;
+}
+
+.compare-stats-group {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  color: var(--ink-2);
+}
+
+.compare-stats-group th {
+  font-weight: 400;
+}
+
+.compare-more {
+  font-weight: 700;
+  color: var(--up);
+}
+
+.compare-less {
+  font-weight: 700;
+  color: var(--down);
+}
+
+@media (max-width: 1023px) {
+  .compare-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .compare-character:first-child,
+  .compare-character:nth-child(2),
+  .compare-stats {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .compare-stats {
+    order: 1;
+  }
+
+  .compare-character:nth-child(2) {
+    order: 2;
+  }
+}

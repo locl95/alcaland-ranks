@@ -24,14 +24,14 @@
   font-size: 0.75rem;
 }
 
-/* The shared sheet, with o7gg's bigger icons and its empty slots unframed. */
+/* The shared sheet, with o7gg's bigger icons and its empty slots unframed, as in the comparison. */
 .classic-panel .equipment-sheet {
   padding: 1rem;
   grid-template-columns: auto minmax(0, 28rem) auto;
   gap: 1rem;
 }
 
-.classic-panel .item-slot--empty {
+.classic-ladder .item-slot--empty {
   border-color: transparent;
   background: none;
   box-shadow: none;
@@ -44,7 +44,7 @@
     gap: 1rem;
   }
 
-  .classic-panel .item-slot {
+  .classic-ladder .item-slot {
     width: 3.5rem;
     height: 3.5rem;
     border-width: 4px;

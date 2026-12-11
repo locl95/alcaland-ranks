@@ -232,6 +232,37 @@ describe('ClassicLadder', () => {
     expect(screen.queryByText('Brakk')).not.toBeInTheDocument();
   });
 
+  it('compares the two characters picked, then goes back to the ladder', async () => {
+    render(
+      <ClassicLadder
+        characters={[character('Yolo', 30), character('Brakk', 20), character('Gond', 10)]}
+        cachedCharacters={[]}
+        pending={[]}
+      />,
+    );
+    expect(screen.queryByRole('button', { name: 'Compare Yolo' })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Compare Characters' }));
+    await userEvent.click(screen.getByText('Yolo'));
+    expect(screen.queryByRole('button', { name: 'Compare' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByText('Gond'));
+    // Two at most: a third is not picked.
+    await userEvent.click(screen.getByText('Brakk'));
+    expect(screen.getByRole('button', { name: 'Compare Brakk' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Compare' }));
+
+    const comparison = screen.getByRole('region', { name: 'Character comparison' });
+    expect(within(comparison).getByRole('heading', { name: 'Yolo' })).toBeInTheDocument();
+    expect(within(comparison).getByRole('heading', { name: 'Gond' })).toBeInTheDocument();
+    expect(within(comparison).getByRole('row', { name: '42 Strength 42' })).toBeInTheDocument();
+
+    await userEvent.click(within(comparison).getByRole('button', { name: 'Close' }));
+    expect(order()).toEqual(['Yolo', 'Brakk', 'Gond']);
+  });
+
   it('says so when nobody matches', async () => {
     render(
       <ClassicLadder characters={[character('Yolo', 22)]} cachedCharacters={[]} pending={[]} />,

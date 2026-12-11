@@ -1,3 +1,32 @@
+/* o7gg's compare buttons, under the table. */
+.classic-compare {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0.5rem;
+}
+
+.classic-compare button {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 0.5rem;
+  background: #2563eb;
+  color: #fff;
+  cursor: pointer;
+}
+
+.classic-compare button:hover {
+  background: #1d4ed8;
+}
+
+.classic-compare .classic-compare-go {
+  background: #15803d;
+}
+
+.classic-compare .classic-compare-go:hover {
+  background: #166534;
+}
+
 /* o7gg's table, with its Tailwind classes written as the values they stood for. */
 .classic-ladder-filters {
   display: flex;
@@ -47,6 +76,10 @@
 
 .classic-row--alliance {
   background: #eff6ff;
+}
+
+.classic-row--selected {
+  background: #fde047;
 }
 
 .classic-row--pending {
@@ -132,17 +165,6 @@
 
 .classic-cell-class {
   width: 8.5rem;
-}
-
-.classic-icons {
-  display: flex;
-  justify-content: center;
-  gap: 0.5rem;
-}
-
-.classic-icons img {
-  width: 3rem;
-  height: 3rem;
 }
 
 .classic-cell-chevron {
