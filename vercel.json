@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/wowhead-item.ts": {
+      "includeFiles": "{netlify/edge-functions/wowhead-item.ts,src/games/wow/wowhead-item.ts}"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/modelviewer/:path*",
+      "destination": "https://wow.zamimg.com/modelviewer/:path*"
+    },
+    {
+      "source": "/wowhead-item/:env/:itemId",
+      "destination": "/api/wowhead-item?env=:env&itemId=:itemId"
+    },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
