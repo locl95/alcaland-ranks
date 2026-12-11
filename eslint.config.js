@@ -1,7 +1,7 @@
 import tseslint from 'typescript-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
 
-const WOW_GAMES = ['retail', 'forever'];
+const WOW_GAMES = ['retail', 'forever', 'classic'];
 
 export default tseslint.config(
   tseslint.configs.recommended,

@@ -1,0 +1,151 @@
+/* --------------------------------------------------------------------------
+   WoW Classic theme — the look of o7gg, the site this game comes from: light
+   greys, the LifeCraft title in gold on a dark bar, and blue buttons. Its
+   Tailwind classes are written here as the values they stood for. Only
+   redefines tokens from src/styles/app/theme.css, and dresses the two shared
+   pieces o7gg had its own version of: the ladder list and the ladder's header.
+   -------------------------------------------------------------------------- */
+
+@font-face {
+  font-family: 'LifeCraft';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../../../assets/fonts/lifecraft.ttf') format('truetype');
+}
+
+:root[data-game='wow-classic'] {
+  color-scheme: light;
+
+  /* Surfaces: Tailwind's gray-200, -100, -300 and -400 */
+  --void: #e5e7eb;
+  --void-lift: #e5e7eb;
+  --panel: #f3f4f6;
+  --panel-2: #e5e7eb;
+  --panel-3: #d1d5db;
+  --rule: #d1d5db;
+  --rule-soft: rgba(156, 163, 175, 0.4);
+
+  /* Ink: gray-900, -700, -600 and -500 */
+  --ink: #111827;
+  --ink-2: #374151;
+  --ink-3: #4b5563;
+  --ink-4: #6b7280;
+
+  /* Interaction: blue-700, the blue of o7gg's buttons dark enough to be read as text */
+  --beacon: #1d4ed8;
+  --beacon-soft: rgba(59, 130, 246, 0.12);
+  --beacon-edge: rgba(59, 130, 246, 0.5);
+  --beacon-hover: rgba(59, 130, 246, 0.22);
+  --beacon-bright: #1e3a8a;
+
+  /* Semantic, dark enough for a light page */
+  --up: #15803d;
+  --down: #b91c1c;
+  --gold: #a16207;
+  --danger: #b91c1c;
+  --danger-soft: rgba(185, 28, 28, 0.08);
+  --danger-edge: rgba(185, 28, 28, 0.35);
+  --danger-ink: #991b1b;
+  --danger-bright: #7f1d1d;
+  --o7gg-gold: #ffd700;
+
+  /* Type: the system sans everywhere; LifeCraft is for titles only. */
+  --font-display: var(--font-ui);
+  --font-data: var(--font-ui);
+
+  --lift: 0 10px 24px rgba(0, 0, 0, 0.18);
+  --lift-lg: 0 24px 48px rgba(0, 0, 0, 0.3);
+}
+
+/* Titles. The dark edge is what makes the gold readable on o7gg's grey landing. */
+:root[data-game='wow-classic'] h1 {
+  font-family: 'LifeCraft', Georgia, serif;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--o7gg-gold);
+  text-shadow:
+    1px 1px 0 #000,
+    -1px -1px 0 #000,
+    1px -1px 0 #000,
+    -1px 1px 0 #000;
+}
+
+:root[data-game='wow-classic'] .masthead-title {
+  font-size: 3rem;
+}
+
+/* A light page needs a dark veil and white fields to tell a dialog apart. */
+:root[data-game='wow-classic'] .dialog-overlay {
+  background: rgba(17, 24, 39, 0.6);
+}
+
+:root[data-game='wow-classic'] .form-input,
+:root[data-game='wow-classic'] .form-select {
+  background-color: #fff;
+}
+
+/* The ladder list: a card per ladder instead of one table. */
+:root[data-game='wow-classic'] .views-list-container-box {
+  border: none;
+  border-radius: 0;
+  background: none;
+}
+
+:root[data-game='wow-classic'] .view-row,
+:root[data-game='wow-classic'] .view-row.with-border {
+  margin: 0.25rem 0;
+  border: 1px solid #9ca3af;
+  border-radius: var(--rad-sm);
+  background: #d1d5db;
+}
+
+:root[data-game='wow-classic'] .view-row:hover {
+  background: #c5cad3;
+}
+
+/* The ladder's header: a dark bar across the page, with the colours inside it turned light. */
+:root[data-game='wow-classic'] .view-detail-header {
+  --rule: #4b5563;
+  --panel-2: #374151;
+  --ink: #fff;
+  --ink-2: #e5e7eb;
+  --ink-4: #9ca3af;
+  min-height: 5rem;
+  margin: 0;
+  padding: 0.5rem;
+  border: none;
+  background: #1f2937;
+}
+
+:root[data-game='wow-classic'] .header-view-title {
+  font-size: 3rem;
+  text-align: center;
+}
+
+/* o7gg's logo was the way back to its front page, so it is the back button here. */
+:root[data-game='wow-classic'] .header-back-button {
+  width: 4rem;
+  height: 4rem;
+  border: none;
+  background: url('./assets/o7gg.jpg') center / cover;
+}
+
+:root[data-game='wow-classic'] .header-back-button .header-icon {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  :root[data-game='wow-classic'] .masthead-title {
+    font-size: 1.75rem;
+  }
+
+  :root[data-game='wow-classic'] .header-view-title {
+    font-size: 2rem;
+  }
+
+  :root[data-game='wow-classic'] .header-back-button {
+    width: 3rem;
+    height: 3rem;
+  }
+}

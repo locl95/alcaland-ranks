@@ -1,0 +1,16 @@
+.sort-column {
+  display: block;
+  width: 100%;
+  padding: 0 0.5rem;
+  border: none;
+  background: none;
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+  text-align: right;
+  color: #9ca3af;
+  cursor: pointer;
+}
+
+.sort-column[data-active='true'] {
+  color: #1f2937;
+}

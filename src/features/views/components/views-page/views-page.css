@@ -220,7 +220,7 @@
 .user-menu-item--danger:hover,
 .user-menu-item--danger[data-highlighted] {
   background: var(--danger-soft);
-  color: #ff8b8b;
+  color: var(--danger-bright);
 }
 
 .user-menu-item-icon {
@@ -238,7 +238,7 @@
   background: var(--danger-soft);
   border: 1px solid var(--danger-edge);
   border-radius: var(--rad-md);
-  color: #ff9b9b;
+  color: var(--danger-ink);
   font-size: 0.875rem;
 }
 

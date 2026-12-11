@@ -1,0 +1,150 @@
+/* o7gg's table, with its Tailwind classes written as the values they stood for. */
+.classic-ladder-filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem;
+}
+
+.classic-ladder-filters .ladder-search {
+  width: 18rem;
+}
+
+.classic-ladder-filters .form-input {
+  height: 2rem;
+  border-radius: 0;
+}
+
+.classic-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+
+.classic-table thead {
+  background: #f3f4f6;
+}
+
+.classic-table th,
+.classic-table td {
+  border: 1px solid #d1d5db;
+}
+
+.classic-table tbody td {
+  padding: 0.5rem 1rem;
+}
+
+.classic-row--horde {
+  background: #fef2f2;
+}
+
+.classic-row--alliance {
+  background: #eff6ff;
+}
+
+.classic-table tbody .classic-cell-avatar {
+  width: 5rem;
+  padding: 0;
+}
+
+.classic-cell-avatar img {
+  display: block;
+  width: 4rem;
+  height: 4rem;
+  margin: 0 auto;
+}
+
+.classic-table tbody .classic-cell-character {
+  padding: 1rem;
+}
+
+.classic-character {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink-3);
+}
+
+.classic-character-who {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.classic-character-names {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.classic-character-name {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.classic-character-alias {
+  font-style: italic;
+}
+
+/* What moved since the last snapshot: places beside the name, levels beside the level. */
+.classic-gain {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--up);
+  white-space: nowrap;
+}
+
+.classic-gain--down {
+  color: var(--down);
+}
+
+.level-cell .classic-gain {
+  margin-left: 0.375rem;
+}
+
+.classic-last-login {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  margin-left: auto;
+  text-align: right;
+}
+
+.classic-cell-class {
+  width: 8.5rem;
+}
+
+.classic-icons {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.classic-icons img {
+  width: 3rem;
+  height: 3rem;
+}
+
+/* No last login to sort by here, so its header keeps its place but not its arrow. */
+@media (max-width: 1023px) {
+  .classic-cell-avatar,
+  .classic-last-login,
+  .classic-head-character .sort-column {
+    display: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .classic-ladder-filters {
+    flex-direction: column;
+  }
+
+  .classic-cell-class {
+    display: none;
+  }
+}

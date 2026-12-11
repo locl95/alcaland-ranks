@@ -1,0 +1,28 @@
+.level-cell {
+  min-width: 6rem;
+}
+
+.level-cell-level {
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.level-cell-xp {
+  font-size: 0.75rem;
+  color: var(--ink-3);
+}
+
+.level-cell-track {
+  height: 0.5rem;
+  margin-top: 0.25rem;
+  border-radius: 999px;
+  background: #e5e7eb;
+  overflow: hidden;
+}
+
+.level-cell-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(to bottom, #750970 50%, #4c0949 50%);
+}
