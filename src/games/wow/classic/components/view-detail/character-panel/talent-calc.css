@@ -1,0 +1,19 @@
+/* Wowhead lays its three trees side by side: on a narrower screen, they scroll. */
+.talent-calc {
+  padding: 0.5rem;
+  overflow-x: auto;
+}
+
+.talent-calc iframe {
+  display: block;
+  width: 100%;
+  min-width: 44rem;
+  max-width: 1000px;
+  height: 530px;
+  margin: 0 auto;
+  border: 0;
+}
+
+.talent-calc p {
+  padding: 1rem;
+}

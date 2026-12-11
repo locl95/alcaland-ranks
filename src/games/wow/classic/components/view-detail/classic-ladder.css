@@ -37,6 +37,10 @@
   padding: 0.5rem 1rem;
 }
 
+.classic-row {
+  cursor: pointer;
+}
+
 .classic-row--horde {
   background: #fef2f2;
 }
@@ -130,6 +134,38 @@
   height: 3rem;
 }
 
+.classic-cell-chevron {
+  width: 3.5rem;
+}
+
+.classic-cell-chevron button {
+  display: block;
+  margin: 0 auto;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.classic-cell-chevron svg {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.classic-cell-chevron [aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.classic-table tbody .classic-cell-panel {
+  padding: 1rem;
+  background: #f3f4f6;
+}
+
+.classic-panel-identity {
+  display: none;
+}
+
 /* No last login to sort by here, so its header keeps its place but not its arrow. */
 @media (max-width: 1023px) {
   .classic-cell-avatar,
@@ -142,6 +178,30 @@
 @media (max-width: 639px) {
   .classic-ladder-filters {
     flex-direction: column;
+  }
+
+  .classic-table tbody td {
+    padding-right: 0.5rem;
+    padding-left: 0.5rem;
+  }
+
+  .classic-cell-chevron {
+    width: 2.5rem;
+  }
+
+  .classic-table tbody .classic-cell-panel {
+    padding: 0.5rem;
+  }
+
+  .classic-panel-identity {
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 0.5rem;
+  }
+
+  .classic-panel-identity > img {
+    width: 4rem;
+    height: 4rem;
   }
 
   .classic-cell-class {

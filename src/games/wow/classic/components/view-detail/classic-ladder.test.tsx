@@ -140,6 +140,73 @@ describe('ClassicLadder', () => {
     expect(order()).toEqual(['Magi']);
   });
 
+  it("opens a character's gear, stats and talents from anywhere on the row", async () => {
+    render(
+      <ClassicLadder
+        characters={[
+          character('Yolo', 22, {
+            id: 1,
+            equippedItemLevel: 24,
+            specializations: {
+              specializations: [{ name: 'Arms', points: 3, talents: [{ id: 124, rank: 3 }] }],
+            },
+          }),
+        ]}
+        cachedCharacters={[character('Yolo', 22, { id: 1, equippedItemLevel: 18 })]}
+      />,
+    );
+    const details = screen.getByRole('button', { name: 'Details of Yolo' });
+    expect(details).toHaveAttribute('aria-expanded', 'false');
+
+    await userEvent.click(screen.getByText('Yolo'));
+
+    expect(details).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('Item Level 24')).toHaveTextContent('+6');
+    const gear = screen.getByRole('region', { name: 'Equipment of Yolo' });
+    expect(within(gear).getByRole('img', { name: 'Head: empty' })).toBeInTheDocument();
+    const stats = screen.getByRole('region', { name: 'Stats of Yolo' });
+    expect(within(stats).getByText('Spell Power').nextSibling).toHaveTextContent(/^12$/);
+    expect(within(stats).getByText('Frost').nextSibling).toHaveTextContent('7');
+    expect(screen.getByTitle('Talents of Yolo on Wowhead')).toHaveAttribute(
+      'src',
+      'https://www.wowhead.com/classic/en/talent-calc/embed/warrior/3',
+    );
+
+    await userEvent.click(details);
+    expect(screen.queryByRole('region', { name: 'Stats of Yolo' })).not.toBeInTheDocument();
+  });
+
+  it("does not open the row when a mark's tooltip is asked for", async () => {
+    render(
+      <ClassicLadder
+        characters={[character('Yolo', 22, { isSelfFound: true })]}
+        cachedCharacters={[]}
+      />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Self-Found Adventurer' }));
+
+    expect(screen.getByText(/Unable to trade/)).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Stats of Yolo' })).not.toBeInTheDocument();
+  });
+
+  it("says so when the talents aren't in Wowhead's trees for the class", async () => {
+    render(
+      <ClassicLadder
+        characters={[
+          character('Yolo', 22, {
+            specializations: {
+              specializations: [{ name: 'Frost', points: 1, talents: [{ id: 1649, rank: 1 }] }],
+            },
+          }),
+        ]}
+        cachedCharacters={[]}
+      />,
+    );
+    await userEvent.click(screen.getByText('Yolo'));
+
+    expect(screen.getByText("These talents can't be shown on Wowhead yet.")).toBeInTheDocument();
+  });
+
   it('says so when nobody matches', async () => {
     render(<ClassicLadder characters={[character('Yolo', 22)]} cachedCharacters={[]} />);
     await userEvent.type(screen.getByRole('searchbox'), 'nobody');

@@ -11,7 +11,8 @@ interface CharacterMarksProps {
 /** The marks of a Hardcore run: playing Self-Found, and the tombstone of who has died. */
 export function CharacterMarks({ isSelfFound, isDead }: Readonly<CharacterMarksProps>) {
   return (
-    <div className="character-marks">
+    // A tap on a mark shows its tooltip, not the row's details.
+    <div className="character-marks" onClick={(e) => e.stopPropagation()}>
       {isSelfFound && (
         <GameTooltip
           label="Self-Found Adventurer"

@@ -91,6 +91,7 @@ export function ClassicLadder({ characters, cachedCharacters }: Readonly<Classic
               className="classic-cell-class"
             />
             <SortColumn label="level" sortKey="level" sort={sort} onSort={sortBy} />
+            <td />
           </tr>
         </thead>
         <tbody>

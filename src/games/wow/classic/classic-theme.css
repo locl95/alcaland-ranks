@@ -58,6 +58,12 @@
   --lift-lg: 0 24px 48px rgba(0, 0, 0, 0.3);
 }
 
+/* index.html paints both dark inline, which would show past the ends of this light page. */
+:root[data-game='wow-classic'],
+:root[data-game='wow-classic'] body {
+  background: var(--void) !important;
+}
+
 /* Titles. The dark edge is what makes the gold readable on o7gg's grey landing. */
 :root[data-game='wow-classic'] h1 {
   font-family: 'LifeCraft', Georgia, serif;

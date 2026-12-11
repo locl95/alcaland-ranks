@@ -82,6 +82,8 @@ Blizzard's namespace, so the wrong mode isn't rejected by the backend: `constant
 each its own realms (from Blizzard's realm status; update it by hand if Blizzard opens or closes
 one). `/data` names the realm, requests take its slug: `toRealmSlug`. Its rows go by Blizzard's
 id, because a dead Hardcore character's name can be taken again.
+Its talents open in Wowhead's calculator from `model/talent-trees.json`, which
+`scripts/classic-talent-trees.mjs` regenerates.
 A game must not import another game (ESLint enforces it); a Warcraft game may import
 `src/games/wow/`, and that code must not import any one Warcraft game.
 A game's URL slug and the name the backend expects in `?game=` can differ

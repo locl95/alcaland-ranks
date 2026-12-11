@@ -65,3 +65,23 @@ export interface ClassicEntity {
   alias?: string | null;
   blizzardId?: number;
 }
+
+/** An item as /views/{id}/data sends it. No icon, so the tests make no calls to Blizzard. */
+export const LIONHEART_HELM = {
+  id: 12640,
+  slot: 'Head',
+  quality: 'Epic',
+  name: 'Lionheart Helm',
+  level: 61,
+  binding: 'Binds when equipped',
+  requiredLevel: 56,
+  itemSubclass: 'Plate',
+  armor: '565 Armor',
+  stats: ['+18 Strength'],
+  spells: ['Equip: Improves your chance to get a critical strike by 2%.'],
+  sellPrice: { header: 'Sell Price:', gold: '3', silver: '47', copper: '72' },
+  durability: 'Durability 100 / 100',
+  weaponStats: null,
+  icon: null,
+  enchantments: [],
+};
