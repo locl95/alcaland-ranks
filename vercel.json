@@ -1,5 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/wowhead-item.ts": {
+      "includeFiles": "{netlify/edge-functions/wowhead-item.ts,src/games/wow/wowhead-item.ts}"
+    }
+  },
   "rewrites": [
     {
       "source": "/modelviewer/:path*",
