@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/modelviewer/:path*",
+      "destination": "https://wow.zamimg.com/modelviewer/:path*"
+    },
+    {
+      "source": "/wowhead-item/:env/:itemId",
+      "destination": "/api/wowhead-item?env=:env&itemId=:itemId"
+    },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
