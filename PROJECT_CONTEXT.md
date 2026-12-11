@@ -424,11 +424,28 @@ config that overrides `baseURL` and `webServer`.
 
 ## Build & deploy
 
-Deployed to Netlify (`alcaland-ranks.netlify.app`).
+Deployed to **both** Netlify (`alcaland-ranks.netlify.app`) and Vercel
+(`alcaland-ranks.vercel.app`), in parallel. Each keeps its own config, so any routing or
+proxy change goes in both:
+
+| Netlify | Vercel |
+|---|---|
+| `public/_redirects`: SPA fallback, `/modelviewer/*` proxy to Wowhead | `vercel.json` `rewrites`: the same two |
+| `netlify/edge-functions/wowhead-item.ts` | `api/wowhead-item.ts`, a thin wrapper around the Netlify function |
+| `netlify/edge-functions/modelviewer-compression.ts` | nothing: Vercel gzips the proxied models itself |
+
+Vercel gotchas:
+
+- Vercel doesn't bundle the function's `.ts` imports (not even as an Edge function), so
+  `vercel.json` ships them with `includeFiles` and Node 24 runs them as TypeScript. A new
+  import from `api/` needs adding there too.
+- `VITE_*` env vars are baked in at build time: after changing one in Vercel, redeploy.
+  Production and Preview take the production backend's values, not the local `.env` ones.
+- Every PR gets a preview deploy behind Vercel login; `main` deploys production.
 
 `/dist` is in `.gitignore`, but **two files inside it are tracked anyway**:
 
-- `dist/_redirects` — needed by Netlify so client-side routes don't 404
+- `dist/_redirects` — needed by Netlify so client-side routes don't 404 (Vercel ignores it)
 - `dist/index.html`
 
 Because they are already tracked, `git add` works on them despite the ignore rule (git
