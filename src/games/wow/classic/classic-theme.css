@@ -142,7 +142,6 @@
 
 :root[data-game='wow-classic'] .header-view-title {
   font-size: 3rem;
-  text-align: center;
 }
 
 @media (max-width: 640px) {
