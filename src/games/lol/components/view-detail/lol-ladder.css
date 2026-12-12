@@ -378,8 +378,21 @@ th[aria-sort] .lol-sort-btn {
     padding-right: 0.25rem;
   }
 
+  /* The player takes what the numbers leave and a long name is cut there, so the table fits
+     the screen whatever the width of the phone's own font. */
+  .lol-row td:nth-child(2) {
+    width: 100%;
+    max-width: 0;
+  }
+
   .lol-player {
     gap: 0.3125rem;
+    max-width: 100%;
+  }
+
+  .lol-player-icon,
+  .lol-player-chevron {
+    flex-shrink: 0;
   }
 
   .lol-row td {
@@ -393,8 +406,9 @@ th[aria-sort] .lol-sort-btn {
     height: 1.0625rem;
   }
 
-  .lol-player-name {
-    max-width: 6.25rem;
+  .lol-player-name,
+  .lol-player-alias {
+    max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
   }
@@ -403,10 +417,10 @@ th[aria-sort] .lol-sort-btn {
   .lol-player-id {
     flex-direction: column;
     gap: 0;
+    min-width: 0;
   }
 
   .lol-player-alias {
-    max-width: 6.25rem;
     font-size: 0.625rem;
   }
 }
