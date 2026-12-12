@@ -1,6 +1,7 @@
 import * as Dialog from '@radix-ui/react-dialog';
-import { Trash2, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import '@/features/views/components/shared/dialog.css';
+import { EditMembersList } from '@/features/views/components/shared/edit-members-list.tsx';
 import '@/features/views/components/shared/form-controls.css';
 import {
   CharacterRef,
@@ -10,7 +11,6 @@ import {
 import { useEditForeverViewForm } from '@/games/wow/forever/hooks/useEditForeverViewForm.ts';
 import { CharacterRow } from '@/games/wow/forever/components/shared/character-row.tsx';
 import { regionLabel } from '@/games/wow/constants/regions.ts';
-import './edit-forever-view.css';
 
 interface EditForeverViewProps {
   characters: CharacterRef[];
@@ -46,31 +46,15 @@ export function EditForeverView({ characters, onClose, onSave }: Readonly<EditFo
 
           <form className="dialog-form" onSubmit={handleSubmit}>
             <div className="form-content">
-              <div className="form-field">
-                <span className="form-label">Characters</span>
-                <ul className="edit-forever-members" aria-label="Characters">
-                  {members.map((member) => {
-                    const name = formatCharacterName(member);
-                    return (
-                      <li key={characterKey(member)} className="edit-forever-member">
-                        <span className="edit-forever-member-name">{name}</span>
-                        <span className="edit-forever-member-region">
-                          {regionLabel(member.region)}
-                        </span>
-                        <button
-                          type="button"
-                          className="btn-icon btn-icon-outline"
-                          onClick={() => removeMember(member)}
-                          aria-label={`Remove ${name}`}
-                          title="Remove"
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
+              <EditMembersList
+                label="Characters"
+                members={members.map((member) => ({
+                  key: characterKey(member),
+                  name: formatCharacterName(member),
+                  meta: regionLabel(member.region),
+                  onRemove: () => removeMember(member),
+                }))}
+              />
 
               <div className="form-field">
                 <label className="form-label">Add characters</label>

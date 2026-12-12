@@ -1,9 +1,10 @@
 import { useRef } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { Trash2, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { ClassicMode } from '@/features/views/api/view-types.ts';
 import { hasOpenPopupInside } from '@/features/views/components/shared/dialog.ts';
 import '@/features/views/components/shared/dialog.css';
+import { EditMembersList } from '@/features/views/components/shared/edit-members-list.tsx';
 import '@/features/views/components/shared/form-controls.css';
 import {
   CharacterRef,
@@ -14,7 +15,6 @@ import { useEditClassicViewForm } from '@/games/wow/classic/hooks/useEditClassic
 import { CharacterRow } from '@/games/wow/classic/components/shared/character-row.tsx';
 import { toRealmLabel } from '@/games/wow/classic/constants/realms.ts';
 import { regionLabel } from '@/games/wow/constants/regions.ts';
-import './edit-classic-view.css';
 
 interface EditClassicViewProps {
   characters: CharacterRef[];
@@ -64,31 +64,15 @@ export function EditClassicView({
 
           <form className="dialog-form" onSubmit={handleSubmit}>
             <div className="form-content">
-              <div className="form-field">
-                <span className="form-label">Characters</span>
-                <ul className="edit-classic-members" aria-label="Characters">
-                  {members.map((member) => {
-                    const name = formatCharacterName(member);
-                    return (
-                      <li key={characterKey(member)} className="edit-classic-member">
-                        <span className="edit-classic-member-name">{name}</span>
-                        <span className="edit-classic-member-realm">
-                          {toRealmLabel(member.realm, member.region)} ({regionLabel(member.region)})
-                        </span>
-                        <button
-                          type="button"
-                          className="btn-icon btn-icon-outline"
-                          onClick={() => removeMember(member)}
-                          aria-label={`Remove ${name}`}
-                          title="Remove"
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
+              <EditMembersList
+                label="Characters"
+                members={members.map((member) => ({
+                  key: characterKey(member),
+                  name: formatCharacterName(member),
+                  meta: `${toRealmLabel(member.realm, member.region)} (${regionLabel(member.region)})`,
+                  onRemove: () => removeMember(member),
+                }))}
+              />
 
               <div className="form-field">
                 <label className="form-label">Add characters</label>

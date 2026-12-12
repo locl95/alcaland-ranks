@@ -1,6 +1,6 @@
 import { FormEvent, useState } from 'react';
 import { View } from '@/features/views/model/view.ts';
-import { userRequest } from '@/shared/api/httpClient.ts';
+import { createLadder } from '@/features/views/api/viewApi.ts';
 import { ClassicMode, WowClassicExtraArguments } from '@/features/views/api/view-types.ts';
 import {
   existingGuildViewId,
@@ -77,34 +77,14 @@ export function useCreateClassicViewForm(onClose: () => void, onCreateView: (vie
     const extraArguments: WowClassicExtraArguments = { type: 'wow_classic', mode, isGuild };
 
     try {
-      const { id: operationId, resourceId } = await userRequest<{ id: string; resourceId: string }>(
-        'POST',
-        '/views',
-        {
+      onCreateView(
+        await createLadder({
           name: ladderName,
           entities: addedCharacters.map((character) => toEntityRequest(character, mode)),
-          published: true,
-          featured: false,
           game: 'WOW_CLASSIC',
           extraArguments,
-        },
+        }),
       );
-
-      onCreateView({
-        operationId,
-        simpleView: {
-          id: resourceId,
-          name: ladderName,
-          owner: '',
-          published: true,
-          entitiesIds: addedCharacters.map((_, i) => i),
-          game: 'WOW_CLASSIC',
-          featured: false,
-          extraArguments,
-        },
-        status: 'pending',
-      });
-
       onClose();
     } catch (err) {
       const existingViewId = isGuild ? existingGuildViewId(err) : null;

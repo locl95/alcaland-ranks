@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Edit } from 'lucide-react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useViewDetail } from '@/games/wow/retail/hooks/useViewDetail.ts';
 import { useClassFilter } from '@/games/wow/retail/hooks/useClassFilter.ts';
@@ -59,19 +58,8 @@ export function WowViewDetail() {
           title={viewName}
           sync={sync}
           isSyncBlocked={isSyncing || isEditOpen}
-          actions={
-            canEdit && (
-              <button
-                className="header-edit-button"
-                onClick={() => setIsEditOpen(!isEditOpen)}
-                disabled={isSyncing || sync.isRunning}
-                title={isSyncing || sync.isRunning ? 'Wait for sync to complete' : undefined}
-              >
-                <Edit className="header-icon" />
-                <span className="header-button-text">Edit</span>
-              </button>
-            )
-          }
+          onEdit={canEdit ? () => setIsEditOpen(true) : null}
+          isEditBlocked={isSyncing}
         />
 
         {profiles.length === 0 ? (

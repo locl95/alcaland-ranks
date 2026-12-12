@@ -1,4 +1,4 @@
-.edit-classic-members {
+.edit-members {
   display: flex;
   flex-direction: column;
   gap: 0.375rem;
@@ -6,7 +6,7 @@
   overflow-y: auto;
 }
 
-.edit-classic-member {
+.edit-member {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -16,7 +16,7 @@
   background: var(--panel);
 }
 
-.edit-classic-member-name {
+.edit-member-name {
   flex: 1;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -25,7 +25,7 @@
   font-size: 0.875rem;
 }
 
-.edit-classic-member-realm {
+.edit-member-meta {
   font-size: 0.75rem;
   color: var(--ink-3);
 }

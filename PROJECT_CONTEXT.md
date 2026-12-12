@@ -111,7 +111,8 @@ A game's URL slug and the name the backend expects in `?game=` can differ
   (leather and parchment, gold instead of cyan as `--beacon`, and two type families only:
   Marcellus as `--font-display` for names and titles, the system sans for the rest,
   numbers included), and WoW Classic another (o7gg's: the only light one, so shared components
-  must take every colour from a token).
+  must take every colour from a token). Classic's also restyles a few shared classes, to look as
+  o7gg did: renaming one of them (`.view-row`, `.view-detail-header`...) means looking there too.
   It is on `<html>`, not a wrapper div, so the theme reaches Radix dialogs portalled into
   `<body>`.
 - `src/shared/api/httpClient.ts` — two request tiers:
@@ -123,7 +124,9 @@ A game's URL slug and the name the backend expects in `?game=` can differ
   Forever: `useCreateForeverViewForm`, `useEditForeverViewForm`; Classic:
   `useCreateClassicViewForm`, `useEditClassicViewForm`). Shared by every game
   but WoW: `useLadderData` (a ladder's rows and snapshot) and `useEditEntitiesForm` (the
-  edit dialog). Saving a ladder edit is shared by all: `useSaveEntities`.
+  edit dialog). Saving a ladder edit is shared by all: `useSaveEntities`;
+  so are creating one (`createLadder`) and checking that an entity or a guild exists
+  (`checkEntity`, `checkGuild`), in `src/features/views/api/`.
 - `src/features/views/components/shared/` — cross-screen UI parts and their mechanics
   (`verification-badge`, `pager`, `dialog.css` / `dialog.ts`, `form-controls.css`,
   `empty-state.css`). Not in `hooks/`, which is reserved for screen concerns.

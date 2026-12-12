@@ -1,11 +1,11 @@
 import * as Dialog from '@radix-ui/react-dialog';
-import { Trash2, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import '@/features/views/components/shared/dialog.css';
+import { EditMembersList } from '@/features/views/components/shared/edit-members-list.tsx';
 import '@/features/views/components/shared/form-controls.css';
 import { RiotId } from '@/games/lol/model/riot-id.ts';
 import { useEditLolViewForm } from '@/games/lol/hooks/useEditLolViewForm.ts';
 import { RiotIdRow } from '@/games/lol/components/shared/riot-id-row.tsx';
-import './edit-lol-view.css';
 
 interface EditLolViewProps {
   players: RiotId[];
@@ -41,28 +41,14 @@ export function EditLolView({ players, onClose, onSave }: Readonly<EditLolViewPr
 
           <form className="dialog-form" onSubmit={handleSubmit}>
             <div className="form-content">
-              <div className="form-field">
-                <span className="form-label">Players</span>
-                <ul className="edit-lol-members" aria-label="Players">
-                  {members.map((member) => {
-                    const riotId = `${member.name}#${member.tag}`;
-                    return (
-                      <li key={riotId} className="edit-lol-member">
-                        <span className="edit-lol-member-id">{riotId}</span>
-                        <button
-                          type="button"
-                          className="btn-icon btn-icon-outline"
-                          onClick={() => removeMember(member)}
-                          aria-label={`Remove ${riotId}`}
-                          title="Remove"
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
+              <EditMembersList
+                label="Players"
+                members={members.map((member) => ({
+                  key: `${member.name}#${member.tag}`,
+                  name: `${member.name}#${member.tag}`,
+                  onRemove: () => removeMember(member),
+                }))}
+              />
 
               <div className="form-field">
                 <label className="form-label">Add players</label>

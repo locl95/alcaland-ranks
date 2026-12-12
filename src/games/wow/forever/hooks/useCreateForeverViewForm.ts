@@ -1,6 +1,6 @@
 import { FormEvent, useState } from 'react';
 import { View } from '@/features/views/model/view.ts';
-import { userRequest } from '@/shared/api/httpClient.ts';
+import { createLadder } from '@/features/views/api/viewApi.ts';
 import { ViewExtraArguments } from '@/features/views/api/view-types.ts';
 import {
   existingGuildViewId,
@@ -74,34 +74,14 @@ export function useCreateForeverViewForm(onClose: () => void, onCreateView: (vie
     const extraArguments = isGuild ? GUILD_EXTRA_ARGUMENTS : null;
 
     try {
-      const { id: operationId, resourceId } = await userRequest<{ id: string; resourceId: string }>(
-        'POST',
-        '/views',
-        {
+      onCreateView(
+        await createLadder({
           name: ladderName,
           entities: addedCharacters.map(isGuild ? toGuildRequest : toEntityRequest),
-          published: true,
-          featured: false,
           game: 'WOW_FOREVER',
-          ...(extraArguments && { extraArguments }),
-        },
-      );
-
-      onCreateView({
-        operationId,
-        simpleView: {
-          id: resourceId,
-          name: ladderName,
-          owner: '',
-          published: true,
-          entitiesIds: addedCharacters.map((_, i) => i),
-          game: 'WOW_FOREVER',
-          featured: false,
           extraArguments,
-        },
-        status: 'pending',
-      });
-
+        }),
+      );
       onClose();
     } catch (err) {
       const existingViewId = isGuild ? existingGuildViewId(err) : null;

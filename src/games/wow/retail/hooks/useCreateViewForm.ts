@@ -1,6 +1,6 @@
 import { FormEvent, useState } from 'react';
 import { View } from '@/features/views/model/view.ts';
-import { userRequest } from '@/shared/api/httpClient.ts';
+import { createLadder } from '@/features/views/api/viewApi.ts';
 import { ViewExtraArguments } from '@/features/views/api/view-types.ts';
 import { entityKey, verifyEntity, verifyGuild } from '@/games/wow/retail/api/wow-entity-api.ts';
 import { useEntityRows } from '@/features/views/hooks/useEntityRows.ts';
@@ -95,10 +95,8 @@ export function useCreateViewForm(onClose: () => void, onCreateView: (view: View
     const extraArguments = mode === 'guild' ? GUILD_EXTRA_ARGUMENTS : null;
 
     try {
-      const { id: operationId, resourceId } = await userRequest<{ id: string; resourceId: string }>(
-        'POST',
-        '/views',
-        {
+      onCreateView(
+        await createLadder({
           name: ladderName,
           entities: addedRows.map((r) => ({
             name: r.name.trim(),
@@ -106,28 +104,10 @@ export function useCreateViewForm(onClose: () => void, onCreateView: (view: View
             realm: r.realm,
             type: 'wow',
           })),
-          published: true,
-          featured: false,
           game: 'WOW',
-          ...(extraArguments && { extraArguments }),
-        },
-      );
-
-      onCreateView({
-        operationId,
-        simpleView: {
-          id: resourceId,
-          name: ladderName,
-          owner: '',
-          published: true,
-          entitiesIds: addedRows.map((_, i) => i),
-          game: 'WOW',
-          featured: false,
           extraArguments,
-        },
-        status: 'pending',
-      });
-
+        }),
+      );
       onClose();
     } catch (err) {
       const existingViewId = guild ? existingGuildViewId(err) : null;
