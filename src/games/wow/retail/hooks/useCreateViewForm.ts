@@ -2,8 +2,7 @@ import { FormEvent, useState } from 'react';
 import { View } from '@/features/views/model/view.ts';
 import { createLadder } from '@/features/views/api/viewApi.ts';
 import { ViewExtraArguments } from '@/features/views/api/view-types.ts';
-import { entityKey, verifyEntity, verifyGuild } from '@/games/wow/retail/api/wow-entity-api.ts';
-import { useEntityRows } from '@/features/views/hooks/useEntityRows.ts';
+import { toEntity, useCharacterRows } from '@/games/wow/retail/hooks/useCharacterRows.ts';
 import {
   existingGuildViewId,
   formatDuplicateMessage,
@@ -14,35 +13,13 @@ import {
 import { NOT_FOUND_HINT } from '@/games/wow/retail/utils.ts';
 import { CreateMode } from '@/games/wow/components/create-mode-toggle.tsx';
 
-interface CharacterFields {
-  name: string;
-  realm: string;
-  region: string;
-}
-
 const GUILD_EXTRA_ARGUMENTS: ViewExtraArguments = { type: 'wow', isGuild: true };
-
-const toEntity = (fields: CharacterFields) => ({
-  name: fields.name.trim(),
-  region: fields.region,
-  realm: fields.realm,
-});
 
 export function useCreateViewForm(onClose: () => void, onCreateView: (view: View) => void) {
   const [name, setName] = useState('');
   const [mode, setMode] = useState<CreateMode>('characters');
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [trackedViewIds, setTrackedViewIds] = useState<Record<string, string>>({});
-
-  const trackGuild = (guild: CharacterFields, viewId: string) =>
-    setTrackedViewIds((prev) => ({ ...prev, [entityKey(toEntity(guild))]: viewId }));
-
-  const verifyGuildRow = async (fields: CharacterFields) => {
-    const { result, viewId } = await verifyGuild(toEntity(fields));
-    if (viewId) trackGuild(fields, viewId);
-    return result;
-  };
 
   const {
     rows,
@@ -54,14 +31,9 @@ export function useCreateViewForm(onClose: () => void, onCreateView: (view: View
     notFoundRows,
     duplicate,
     isReady,
-  } = useEntityRows<CharacterFields>({
-    emptyFields: () => ({ name: '', realm: '', region: 'eu' }),
-    keyOf: (fields) => (fields.name.trim() && fields.realm ? entityKey(toEntity(fields)) : null),
-    isBlank: (fields) => !fields.name.trim(),
-    verify: (fields) =>
-      mode === 'guild' ? verifyGuildRow(fields) : verifyEntity(toEntity(fields)),
-    growsOnVerify: mode === 'characters',
-  });
+    trackedViewId,
+    trackGuild,
+  } = useCharacterRows(mode === 'guild');
 
   const selectMode = (next: CreateMode) => {
     if (next === mode) return;
@@ -71,7 +43,6 @@ export function useCreateViewForm(onClose: () => void, onCreateView: (view: View
   };
 
   const guild = mode === 'guild' ? addedRows[0] : undefined;
-  const trackedViewId = (guild && trackedViewIds[entityKey(toEntity(guild))]) ?? null;
   const ladderName = mode === 'guild' ? (guild?.name.trim() ?? '') : name;
 
   const errorMessage =
@@ -98,12 +69,7 @@ export function useCreateViewForm(onClose: () => void, onCreateView: (view: View
       onCreateView(
         await createLadder({
           name: ladderName,
-          entities: addedRows.map((r) => ({
-            name: r.name.trim(),
-            region: r.region,
-            realm: r.realm,
-            type: 'wow',
-          })),
+          entities: addedRows.map((row) => ({ type: 'wow', ...toEntity(row) })),
           game: 'WOW',
           extraArguments,
         }),
@@ -136,8 +102,7 @@ export function useCreateViewForm(onClose: () => void, onCreateView: (view: View
     errorMessage,
     trackedViewId,
     isSubmitting,
-    updateRow: (id: string, field: keyof CharacterFields, value: string) =>
-      updateRow(id, { [field]: value }),
+    updateRow,
     verifyRow,
     removeRow,
     handleSubmit,

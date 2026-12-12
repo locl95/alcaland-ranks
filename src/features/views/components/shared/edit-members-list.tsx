@@ -1,3 +1,4 @@
+import { ReactNode } from 'react';
 import { Trash2 } from 'lucide-react';
 import './edit-members-list.css';
 
@@ -6,6 +7,8 @@ interface EditMember {
   name: string;
   /** Beside the name, to tell apart two that share it: the region, the realm. */
   meta?: string;
+  /** What the row shows instead of name and meta, when a game has more to tell. */
+  content?: ReactNode;
   onRemove: () => void;
 }
 
@@ -21,10 +24,14 @@ export function EditMembersList({ label, members }: Readonly<EditMembersListProp
     <div className="form-field">
       <span className="form-label">{label}</span>
       <ul className="edit-members" aria-label={label}>
-        {members.map(({ key, name, meta, onRemove }) => (
+        {members.map(({ key, name, meta, content, onRemove }) => (
           <li key={key} className="edit-member">
-            <span className="edit-member-name">{name}</span>
-            {meta && <span className="edit-member-meta">{meta}</span>}
+            {content ?? (
+              <>
+                <span className="edit-member-name">{name}</span>
+                {meta && <span className="edit-member-meta">{meta}</span>}
+              </>
+            )}
             <button
               type="button"
               className="btn-icon btn-icon-outline"

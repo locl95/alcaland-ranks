@@ -1,12 +1,8 @@
-import { Plus, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { VerificationBadge } from '@/features/views/components/shared/verification-badge.tsx';
 import { FormDialog } from '@/features/views/components/shared/form-dialog.tsx';
-import './create-wow-view.css';
 import { View } from '@/features/views/model/view.ts';
-import { RealmSelect } from '@/games/wow/components/realm-select.tsx';
+import { CharacterRow } from '@/games/wow/retail/components/shared/character-row.tsx';
 import { useCreateViewForm } from '@/games/wow/retail/hooks/useCreateViewForm.ts';
-import { realmsOf } from '@/games/wow/retail/utils.ts';
 import { CreateModeToggle } from '@/games/wow/components/create-mode-toggle.tsx';
 
 interface CreateViewDialogProps {
@@ -55,52 +51,17 @@ export function CreateWowView({ onClose, onCreateView }: Readonly<CreateViewDial
           />
         </div>
       )}
-
       {rows.map((row, index) => (
-        <div key={row.id} className="entity-row">
-          <input
-            className="form-input"
-            placeholder={mode === 'guild' ? 'Guild name' : 'Name'}
-            value={row.name}
-            onChange={(e) => updateRow(row.id, 'name', e.target.value)}
-          />
-
-          <RealmSelect
-            realms={realmsOf(row.region)}
-            region={row.region}
-            realm={row.realm}
-            onRegionChange={(v) => updateRow(row.id, 'region', v)}
-            onRealmChange={(v) => updateRow(row.id, 'realm', v)}
-          />
-
-          {row.status === 'draft' ? (
-            <button
-              type="button"
-              className="btn-icon btn-icon-primary"
-              onClick={() => verifyRow(row.id)}
-              disabled={!row.name || !row.realm}
-              title="Add"
-            >
-              <Plus size={16} />
-            </button>
-          ) : (
-            <VerificationBadge
-              status={row.status}
-              noun={mode === 'guild' ? 'Guild' : 'Character'}
-            />
-          )}
-
-          {index < rows.length - 1 && (
-            <button
-              type="button"
-              className="btn-icon btn-icon-outline"
-              onClick={() => removeRow(row.id)}
-              title="Remove"
-            >
-              <X size={16} />
-            </button>
-          )}
-        </div>
+        <CharacterRow
+          key={row.id}
+          character={row}
+          status={row.status}
+          canRemove={index < rows.length - 1}
+          isGuild={mode === 'guild'}
+          onChange={(changes) => updateRow(row.id, changes)}
+          onVerify={() => verifyRow(row.id)}
+          onRemove={() => removeRow(row.id)}
+        />
       ))}
 
       {mode === 'guild' && <p className="form-hint">The whole roster is pulled in for you.</p>}

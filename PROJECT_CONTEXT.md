@@ -123,8 +123,8 @@ A game's URL slug and the name the backend expects in `?game=` can differ
   `useEditViewForm`, `useStaticData`; LoL: `useCreateLolViewForm`, `useEditLolViewForm`;
   Forever: `useCreateForeverViewForm`, `useEditForeverViewForm`; Classic:
   `useCreateClassicViewForm`, `useEditClassicViewForm`). Shared by every game
-  but WoW: `useLadderData` (a ladder's rows and snapshot) and `useEditEntitiesForm` (the
-  edit dialog). Saving a ladder edit is shared by all: `useSaveEntities`;
+  but WoW: `useLadderData` (a ladder's rows and snapshot). Editing a ladder is shared by all:
+  `useEditEntitiesForm` (the dialog) and `useSaveEntities`;
   so are creating one (`createLadder`) and checking that an entity or a guild exists
   (`checkEntity`, `checkGuild`), in `src/features/views/api/`.
 - `src/features/views/components/shared/` — cross-screen UI parts and their mechanics
@@ -202,8 +202,8 @@ realm field well inside the animation's duration.
 
 ### Dialog behaviour comes from Radix, not from us
 
-Every modal (`form-dialog`, the frame of every game's create and edit dialogs; Retail's
-`edit-view`, which has its own; `sync-error-dialog`; `matchup-dialog`) is
+Every modal (`form-dialog`, the frame of every game's create and edit dialogs;
+`sync-error-dialog`; `matchup-dialog`) is
 `Dialog.Root` → `Dialog.Portal` → `Dialog.Overlay` + `Dialog.Content`. Focus trap, focus
 restore, scroll lock (`react-remove-scroll`), `aria-modal`, Escape and outside-click all
 come from Radix. `dialog.css` is **look only** — it exists so they cannot drift
@@ -342,25 +342,12 @@ this.
 
 ## Decisions worth knowing
 
-### The two forms use different id strategies, on purpose
+### A character just added to a Retail ladder has a negative id
 
-This looks like an inconsistency and is not. Do not unify them.
-
-| | `useCreateViewForm` | `useEditViewForm` |
-| --- | --- | --- |
-| Type | `id: string` | `id: number` |
-| Source | `crypto.randomUUID()` | `profile.id`, or `nextTempId()` |
-
-`EditableCharacter.id` has to round-trip through `WowProfile.id`, which is the **real
-backend entity id**, so it must be a number. A character added in the edit dialog has no
-backend id yet, so it borrows a **negative** one: the backend only ever issues positives,
-which makes a collision impossible while both share a list.
-
-`CharacterRow` in the create form has no backend counterpart at all — the rows are purely
-local — so a self-contained UUID is the simpler choice.
-
-Either way the id **stays on the client**: `saveCharacters` sends name, region and realm
-only. Nothing downstream depends on its value.
+The ladder tells its rows apart by `WowProfile.id`, the **real backend entity id**. A
+character added in the edit dialog has none until it syncs, so `useEditViewForm` gives it a
+**negative** one: the backend only ever issues positives, so they cannot collide. The id
+stays on the client: the save sends name, region, realm and alias only.
 
 ### Entity verification returns three lists
 

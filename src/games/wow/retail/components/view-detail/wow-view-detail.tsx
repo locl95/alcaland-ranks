@@ -43,12 +43,6 @@ export function WowViewDetail() {
     }
   }, [viewId, isViewIdValid, navigate, game]);
 
-  const handleSavedCharacters = async (characters: typeof profiles) => {
-    const error = await saveCharacters(characters);
-    if (error === null) setIsEditOpen(false);
-    return error;
-  };
-
   if (!initialized) return null;
 
   return (
@@ -99,7 +93,7 @@ export function WowViewDetail() {
         <EditView
           characters={profiles}
           onClose={() => setIsEditOpen(false)}
-          onSave={handleSavedCharacters}
+          onSave={saveCharacters}
         />
       )}
 

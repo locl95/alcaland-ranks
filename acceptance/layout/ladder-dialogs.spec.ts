@@ -72,7 +72,7 @@ test.describe("a ladder dialog's realm list", () => {
       await page.getByText('My Ladder').click();
       await page.getByRole('button', { name: 'Edit' }).click();
 
-      const dialog = page.locator('.edit-view-panel');
+      const dialog = page.locator('.dialog-panel');
       const before = await dialog.boundingBox();
 
       await page.getByLabel('Realm').click();

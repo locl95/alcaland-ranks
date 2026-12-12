@@ -1,5 +1,3 @@
-/* Overlay, panel, header and footer live in shared/dialog.css; fields and buttons in
-   shared/form-controls.css. This file is only what the WoW create dialog adds. */
 .entity-row {
   display: flex;
   gap: 0.5rem;
@@ -14,8 +12,7 @@
    came out 58px wide — two letters of "Chamber of Aspects" — and the list it opens takes
    the input's width, so it was unreadable too. The row splits in two instead, name and
    its buttons above, region and realm sharing the line below, which puts the realm back
-   at ~190px. Lives here rather than in form-controls.css because this file is imported
-   after it, and an equally specific `display: flex` there would win. */
+   at ~190px. */
 @media (max-width: 640px) {
   .entity-row {
     display: grid;
