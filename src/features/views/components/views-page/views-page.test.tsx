@@ -52,7 +52,6 @@ const navState = vi.hoisted(() => {
 vi.mock('react-router-dom', () => ({
   useNavigate: () => (to: string) => navState.navigate(to),
   useLocation: () => ({ pathname: navState.path, state: null }),
-  Link: () => null,
 }));
 
 vi.mock('@/shared/api/httpClient.ts', () => fetchMocks);

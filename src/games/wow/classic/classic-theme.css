@@ -96,13 +96,13 @@
   color: color-mix(in srgb, var(--game-color) 65%, black);
 }
 
-:root[data-game='wow-classic'] .game-switcher-item[aria-current] {
+:root[data-game='wow-classic'] .game-switcher-item[aria-current='true'] {
   border-color: color-mix(in srgb, var(--game-color) 65%, black);
   background: color-mix(in srgb, var(--game-color) 25%, white);
 }
 
 /* Over --panel-2, which is the page's own grey here. */
-:root[data-game='wow-classic'] .game-switcher-item:not([aria-current]):hover {
+:root[data-game='wow-classic'] .game-switcher-item:not([aria-current='true']):hover {
   background: var(--panel-3);
 }
 
