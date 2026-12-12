@@ -128,7 +128,7 @@ A game's URL slug and the name the backend expects in `?game=` can differ
   so are creating one (`createLadder`) and checking that an entity or a guild exists
   (`checkEntity`, `checkGuild`), in `src/features/views/api/`.
 - `src/features/views/components/shared/` — cross-screen UI parts and their mechanics
-  (`verification-badge`, `pager`, `dialog.css` / `dialog.ts`, `form-controls.css`,
+  (`verification-badge`, `pager`, `form-dialog`, `dialog.css` / `dialog.ts`, `form-controls.css`,
   `empty-state.css`). Not in `hooks/`, which is reserved for screen concerns.
 - `src/features/views/api/viewQueries.ts` — the shared query keys and fetch functions;
   game-only ones live in the game's `api/` (e.g. `wowStatic` in `games/wow/retail/api/wow-static.ts`)
@@ -202,9 +202,8 @@ realm field well inside the animation's duration.
 
 ### Dialog behaviour comes from Radix, not from us
 
-Every modal (`create-wow-view`, `edit-view`, `sync-error-dialog`, `create-lol-view`,
-`edit-lol-view`, `matchup-dialog`, `create-forever-view`, `edit-forever-view`,
-`create-classic-view`, `edit-classic-view`) is
+Every modal (`form-dialog`, the frame of every game's create and edit dialogs; Retail's
+`edit-view`, which has its own; `sync-error-dialog`; `matchup-dialog`) is
 `Dialog.Root` → `Dialog.Portal` → `Dialog.Overlay` + `Dialog.Content`. Focus trap, focus
 restore, scroll lock (`react-remove-scroll`), `aria-modal`, Escape and outside-click all
 come from Radix. `dialog.css` is **look only** — it exists so they cannot drift
