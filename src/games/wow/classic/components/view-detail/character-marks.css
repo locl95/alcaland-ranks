@@ -30,3 +30,14 @@
     height: 2rem;
   }
 }
+
+@media (max-width: 639px) {
+  .character-marks {
+    gap: 0.25rem;
+  }
+
+  .character-mark {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+}

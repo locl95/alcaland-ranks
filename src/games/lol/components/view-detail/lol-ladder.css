@@ -317,7 +317,20 @@ th[aria-sort] .lol-sort-btn {
   }
 
   .lol-rank {
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
+  }
+
+  /* Small enough for the LP gain to fit the screen, the last column a phone shows. */
+  .lol-sort-btn,
+  .lol-col-label {
+    gap: 0.125rem;
+    font-size: 0.625rem;
+    letter-spacing: 0.04em;
+  }
+
+  .lol-sort-icon {
+    width: 0.75rem;
+    height: 0.75rem;
   }
 
   .lol-rank-text {
@@ -328,7 +341,7 @@ th[aria-sort] .lol-sort-btn {
 
   .lol-rank-lp {
     color: var(--ink-3);
-    font-size: 0.75rem;
+    font-size: 0.6875rem;
   }
 
   .lol-rank-lp::before {
@@ -336,8 +349,8 @@ th[aria-sort] .lol-sort-btn {
   }
 
   .lol-rank-emblem {
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 1.0625rem;
+    height: 1.0625rem;
   }
 
   .lol-player-tag {
@@ -346,6 +359,10 @@ th[aria-sort] .lol-sort-btn {
 
   .lol-cell-standing {
     width: auto;
+  }
+
+  .lol-change {
+    font-size: 0.6875rem;
   }
 
   .lol-standing-change {
@@ -357,17 +374,27 @@ th[aria-sort] .lol-sort-btn {
 
   .lol-table th,
   .lol-row td {
-    padding-left: 0.375rem;
-    padding-right: 0.375rem;
+    padding-left: 0.25rem;
+    padding-right: 0.25rem;
+  }
+
+  .lol-player {
+    gap: 0.3125rem;
+  }
+
+  .lol-row td {
+    padding-top: 0.4375rem;
+    padding-bottom: 0.4375rem;
+    font-size: 0.8125rem;
   }
 
   .lol-player-icon {
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 1.0625rem;
+    height: 1.0625rem;
   }
 
   .lol-player-name {
-    max-width: 6.5rem;
+    max-width: 6.25rem;
     overflow: hidden;
     text-overflow: ellipsis;
   }
@@ -379,8 +406,8 @@ th[aria-sort] .lol-sort-btn {
   }
 
   .lol-player-alias {
-    max-width: 6.5rem;
-    font-size: 0.6875rem;
+    max-width: 6.25rem;
+    font-size: 0.625rem;
   }
 }
 

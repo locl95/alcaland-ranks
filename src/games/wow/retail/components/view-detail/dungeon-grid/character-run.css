@@ -179,6 +179,12 @@
     font-size: 0.9375rem;
   }
 
+  /* Half the score it goes with. */
+  .character-run-score-cell .score-improvement {
+    padding: 0 0.125rem;
+    font-size: 0.46875rem;
+  }
+
   .character-run-time {
     font-size: 0.75rem;
     gap: 0.25rem;
@@ -216,6 +222,10 @@
 
   .character-run-score {
     font-size: 0.875rem;
+  }
+
+  .character-run-score-cell .score-improvement {
+    font-size: 0.4375rem;
   }
 
   .character-run-key {

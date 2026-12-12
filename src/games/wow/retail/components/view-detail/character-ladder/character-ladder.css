@@ -169,8 +169,8 @@
        wide as a three-digit item level and "+12", a score like "3,456.2" and "+145". */
     --gain-ilvl: auto;
     --gain-score: auto;
-    --col-ilvl: 3.25rem;
-    --col-score: 6.125rem;
+    --col-ilvl: 2.75rem;
+    --col-score: 5.25rem;
   }
 
   .ladder-col-ilvl,
