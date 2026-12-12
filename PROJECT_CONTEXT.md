@@ -55,7 +55,8 @@ Each game has its own folder: `src/games/lol/`, and the Warcraft games side by s
 `hooks/` and `model/` (pure domain logic). `src/features/views/` keeps only what every
 game shares: the ladder list, the detail header, sync, the create-form row logic and
 the dialog/form styles. `src/assets/` keeps only app-wide files (logo, fonts, and the
-game switcher's icons in `game-icons/`: single-colour glyphs it paints as a CSS mask).
+game switcher's icons in `game-icons/`: single-colour glyphs it paints as a CSS mask, in
+the colour `game.ts` gives each game).
 Each game's own logo, shown on its landing, is `assets/logo.webp` in its folder.
 `src/games/wow/` itself holds what every Warcraft game uses: class and spec icons, class
 colours, the race art (`assets/races/<race>_<gender>.webp`, e.g. `nightelf_male.webp`),

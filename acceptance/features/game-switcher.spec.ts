@@ -35,8 +35,7 @@ test.describe('Game switcher', () => {
     await page.getByRole('button', { name: 'Next page' }).click();
     await expect(page.getByText('11–15 of 15')).toBeVisible();
 
-    await page.getByRole('button', { name: 'World of Warcraft Retail' }).click();
-    await page.getByRole('menuitem', { name: 'League of Legends' }).click();
+    await page.getByRole('link', { name: 'League of Legends' }).click();
 
     await expect(page).toHaveURL('/lol');
     await expect(page.getByText('Ranked ladder tracker')).toBeVisible();
@@ -47,8 +46,7 @@ test.describe('Game switcher', () => {
 
   test('the game switcher takes you to your WoW Forever ladders', async ({ page }) => {
     await page.goto('/wow');
-    await page.getByRole('button', { name: 'World of Warcraft Retail' }).click();
-    await page.getByRole('menuitem', { name: 'World of Warcraft Forever' }).click();
+    await page.getByRole('link', { name: 'Forever' }).click();
 
     await expect(page).toHaveURL('/wow-forever');
     await expect(page.getByRole('heading', { name: 'Forever ladder tracker' })).toBeVisible();
@@ -58,12 +56,20 @@ test.describe('Game switcher', () => {
 
   test('the game switcher takes you to your WoW Classic ladders', async ({ page }) => {
     await page.goto('/wow');
-    await page.getByRole('button', { name: 'World of Warcraft Retail' }).click();
-    await page.getByRole('menuitem', { name: 'World of Warcraft Classic' }).click();
+    await page.getByRole('link', { name: 'Classic' }).click();
 
     await expect(page).toHaveURL('/wow-classic');
     await expect(page.getByRole('heading', { name: 'Classic ladder tracker' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'One Life' })).toBeVisible();
     await expect(page.getByText(/WoW Ladder/)).toHaveCount(0);
+  });
+
+  test('the game switcher marks the game you are in', async ({ page }) => {
+    await page.goto('/wow');
+    const current = page.getByRole('navigation', { name: 'Games' }).locator('[aria-current]');
+    await expect(current).toHaveText('Retail');
+
+    await page.getByRole('link', { name: 'Forever' }).click();
+    await expect(current).toHaveText('Forever');
   });
 });

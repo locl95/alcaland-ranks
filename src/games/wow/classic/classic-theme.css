@@ -91,6 +91,21 @@
   background-color: #fff;
 }
 
+/* The games' colours are picked for a dark page: darkened, they can be seen on this one. */
+:root[data-game='wow-classic'] .game-switcher-item .game-icon {
+  color: color-mix(in srgb, var(--game-color) 65%, black);
+}
+
+:root[data-game='wow-classic'] .game-switcher-item[aria-current] {
+  border-color: color-mix(in srgb, var(--game-color) 65%, black);
+  background: color-mix(in srgb, var(--game-color) 25%, white);
+}
+
+/* Over --panel-2, which is the page's own grey here. */
+:root[data-game='wow-classic'] .game-switcher-item:not([aria-current]):hover {
+  background: var(--panel-3);
+}
+
 /* The ladder list: a card per ladder instead of one table. */
 :root[data-game='wow-classic'] .views-list-container-box {
   border: none;
