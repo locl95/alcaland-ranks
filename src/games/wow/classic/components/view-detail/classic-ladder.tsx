@@ -19,7 +19,13 @@ import {
 import { matchesName } from '@/games/wow/name-search.ts';
 import { LadderSearch } from '@/games/wow/components/ladder-search.tsx';
 import { LadderNoResults } from '@/games/wow/components/ladder-no-results.tsx';
-import { ClassFilter } from './class-filter.tsx';
+import { LadderToolbar } from '@/games/wow/components/ladder-toolbar.tsx';
+import { IconFilter } from '@/games/wow/components/icon-filter.tsx';
+import { usePicks } from '@/games/wow/hooks/usePicks.ts';
+import { CLASS_IMAGES, getClassImageKey } from '@/games/wow/class-images.ts';
+import { getRaceFilterImage } from '@/games/wow/race-images.ts';
+import { VANILLA_CLASSES } from '@/games/wow/classic/constants/classes.ts';
+import { passesPicks } from '@/features/views/model/picks.ts';
 import { ClassicLadderRow } from './classic-ladder-row.tsx';
 import { CompareCharacters } from './compare/compare-characters.tsx';
 import { ClassicPendingRow } from './classic-pending-row.tsx';
@@ -43,6 +49,12 @@ export function ClassicLadder({
   );
   const [search, setSearch] = useState('');
   const [classes, setClasses] = useState<string[]>([]);
+  const raceOptions = useMemo(
+    () => [...new Set(characters.map((c) => c.race))].sort((a, b) => a.localeCompare(b)),
+    [characters],
+  );
+  const [races, setRaces] = usePicks(raceOptions);
+  const isFiltered = classes.length > 0 || races.length > 0;
   const [sort, setSort] = useState<LadderSort>(DEFAULT_SORT);
   // The ids picked to compare; null when not picking. Both picked, `comparing` opens them.
   const [picked, setPicked] = useState<number[] | null>(null);
@@ -54,22 +66,28 @@ export function ClassicLadder({
           .map((entry, index) => ({ entry, position: index + 1 }))
           .filter(
             ({ entry: { character } }) =>
-              (classes.length === 0 || classes.includes(character.characterClass)) &&
+              passesPicks(classes, character.characterClass) &&
+              passesPicks(races, character.race) &&
               (matchesName(character.name, search) || matchesName(character.alias ?? '', search)),
           ),
         sort,
       ),
-    [entries, classes, search, sort],
+    [entries, classes, races, search, sort],
   );
-  // A pending character has no class yet, so it can only match an unfiltered ladder.
-  const visiblePending =
-    classes.length > 0
-      ? []
-      : pending.filter(({ entity }) => matchesName(formatCharacterName(entity), search));
+  // A pending character has no class or race yet, so it can only match an unfiltered ladder.
+  const visiblePending = isFiltered
+    ? []
+    : pending.filter(({ entity }) => matchesName(formatCharacterName(entity), search));
   // Sized by the whole ladder, so the options hold still while the filters narrow it.
   const pageSize = usePageSize(entries.length);
   const { pageItems, pagination } = useEntityPage(visibleEntries, pageSize.rowsPerPage);
 
+  const filterBy =
+    <T,>(set: (value: T) => void) =>
+    (value: T) => {
+      set(value);
+      pagination.goFirst();
+    };
   const sortBy = (key: LadderSort['key']) => {
     setSort((s) => toggleSort(s, key));
     pagination.goFirst();
@@ -100,22 +118,32 @@ export function ClassicLadder({
 
   return (
     <section className="classic-ladder" aria-label="Ladder">
-      <div className="classic-ladder-filters">
-        <LadderSearch
-          value={search}
-          onChange={(value) => {
-            setSearch(value);
-            pagination.goFirst();
-          }}
-        />
-        <ClassFilter
+      <LadderToolbar
+        search={<LadderSearch value={search} onChange={filterBy(setSearch)} />}
+        onClear={
+          isFiltered
+            ? () => {
+                filterBy(setClasses)([]);
+                filterBy(setRaces)([]);
+              }
+            : null
+        }
+      >
+        <IconFilter
+          label="Class"
+          options={VANILLA_CLASSES}
+          iconOf={(c) => CLASS_IMAGES[getClassImageKey(c)]}
           picked={classes}
-          onChange={(picked) => {
-            setClasses(picked);
-            pagination.goFirst();
-          }}
+          onChange={filterBy(setClasses)}
         />
-      </div>
+        <IconFilter
+          label="Race"
+          options={raceOptions}
+          iconOf={getRaceFilterImage}
+          picked={races}
+          onChange={filterBy(setRaces)}
+        />
+      </LadderToolbar>
       <table className="classic-table">
         <thead>
           <tr>

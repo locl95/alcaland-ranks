@@ -24,17 +24,17 @@ const makeProfile = (id: number, name: string, bestRun?: MythicPlusBestRun): Wow
 
 const rowText = () => screen.getAllByTestId(/^run-/).map((row) => row.textContent);
 
-const gridOf = (profiles: WowProfile[], characterClass = '') => (
+const gridOf = (profiles: WowProfile[], pickedClasses: string[] = []) => (
   <DungeonGrid
     profiles={profiles}
     cachedProfiles={[]}
     season={season}
-    characterClass={characterClass}
+    pickedClasses={pickedClasses}
   />
 );
 
-const renderGrid = (profiles: WowProfile[], characterClass?: string) =>
-  render(gridOf(profiles, characterClass));
+const renderGrid = (profiles: WowProfile[], pickedClasses?: string[]) =>
+  render(gridOf(profiles, pickedClasses));
 
 describe('DungeonGrid', () => {
   it('sorts each dungeon by its own score, then by clear time', () => {
@@ -58,16 +58,19 @@ describe('DungeonGrid', () => {
     expect(rowText()[0]).toBe('Char15 *');
   });
 
-  it('lists only the picked class, without crowning its best run as the dungeon best', () => {
+  it('lists only the picked classes, without crowning their best run as the dungeon best', () => {
     const mage = { ...makeProfile(1, 'Jaina', makeBestRun(200, 1000)), class: 'Mage' };
     const slowMage = { ...makeProfile(2, 'Khadgar', makeBestRun(100, 1000)), class: 'Mage' };
     const paladin = { ...makeProfile(3, 'Uther', makeBestRun(300, 1000)), class: 'Paladin' };
 
-    const { rerender } = renderGrid([mage, slowMage, paladin], 'Mage');
+    const { rerender } = renderGrid([mage, slowMage, paladin], ['Mage']);
     expect(rowText()).toEqual(['Jaina', 'Khadgar']);
 
-    rerender(gridOf([mage, slowMage, paladin], 'Paladin'));
+    rerender(gridOf([mage, slowMage, paladin], ['Paladin']));
     expect(rowText()).toEqual(['Uther *']);
+
+    rerender(gridOf([mage, slowMage, paladin], ['Mage', 'Paladin']));
+    expect(rowText()).toEqual(['Uther *', 'Jaina', 'Khadgar']);
   });
 
   it('goes back to the first page when the class changes', async () => {
@@ -79,7 +82,7 @@ describe('DungeonGrid', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Next page' }));
     expect(rowText()[0]).toBe('Mage11');
 
-    rerender(gridOf(mages, 'Mage'));
+    rerender(gridOf(mages, ['Mage']));
     expect(rowText()[0]).toBe('Mage1 *');
   });
 });

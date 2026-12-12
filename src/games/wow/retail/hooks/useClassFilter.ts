@@ -1,9 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { WowProfile } from '@/games/wow/retail/api/wow-types.ts';
+import { usePicks } from '@/games/wow/hooks/usePicks.ts';
 
-/** The class the whole ladder is filtered by, the character list and the dungeons alike. */
+/** The classes the whole ladder is filtered by, the character list and the dungeons alike. */
 export function useClassFilter(characters: WowProfile[]) {
-  const [pickedClass, pickClass] = useState('');
   // The options come from the ladder itself; a character still syncing has no class yet.
   const classes = useMemo(
     () =>
@@ -12,8 +12,7 @@ export function useClassFilter(characters: WowProfile[]) {
       ),
     [characters],
   );
-  // A pick the ladder no longer has (its last character was removed) stops filtering.
-  const characterClass = classes.includes(pickedClass) ? pickedClass : '';
+  const [pickedClasses, setPickedClasses] = usePicks(classes);
 
-  return { classes, characterClass, pickClass };
+  return { classes, pickedClasses, setPickedClasses };
 }

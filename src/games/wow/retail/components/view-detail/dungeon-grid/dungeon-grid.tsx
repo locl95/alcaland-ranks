@@ -1,14 +1,15 @@
 import './dungeon-grid.css';
 import { memo, useMemo } from 'react';
 import { MythicPlusRun, WowProfile, Season } from '@/games/wow/retail/api/wow-types.ts';
+import { passesPicks } from '@/features/views/model/picks.ts';
 import { CharacterDungeonScore, DungeonCard } from './dungeon-card.tsx';
 
 interface DungeonGridProps {
   profiles: WowProfile[];
   cachedProfiles: WowProfile[];
   season: Season;
-  /** Only this class is listed; '' for all of them. */
-  characterClass: string;
+  /** The classes listed; none picked lists them all. */
+  pickedClasses: string[];
 }
 
 function getCharacterScoresForDungeon(
@@ -35,7 +36,7 @@ export const DungeonGrid = memo(function DungeonGrid({
   profiles,
   cachedProfiles,
   season,
-  characterClass,
+  pickedClasses,
 }: Readonly<DungeonGridProps>) {
   const dungeonData = useMemo(
     () =>
@@ -43,22 +44,22 @@ export const DungeonGrid = memo(function DungeonGrid({
         const characterScores = getCharacterScoresForDungeon(profiles, dungeon.shortName);
         return {
           dungeon,
-          characterScores: characterScores.filter(
-            ({ character }) => !characterClass || character.class === characterClass,
+          characterScores: characterScores.filter(({ character }) =>
+            passesPicks(pickedClasses, character.class),
           ),
           // The best of the whole ladder, so a filtered dungeon doesn't crown the best of a class.
           winningRun: getWinningRun(characterScores),
         };
       }),
-    [profiles, season.dungeons, characterClass],
+    [profiles, season.dungeons, pickedClasses],
   );
 
   return (
     <div className="dungeon-grid">
       {dungeonData.map(({ dungeon, characterScores, winningRun }) => (
         <DungeonCard
-          // A new class starts from its first page.
-          key={`${dungeon.dungeonId}-${characterClass}`}
+          // A new filter starts from its first page.
+          key={`${dungeon.dungeonId}-${pickedClasses.join()}`}
           dungeon={dungeon}
           characterScores={characterScores}
           winningRun={winningRun}

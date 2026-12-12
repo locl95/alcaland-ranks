@@ -63,9 +63,11 @@ colours, the race art (`assets/races/<race>_<gender>.webp`, e.g. `nightelf_male.
 the Characters/Guild toggle of the create dialog (`components/create-mode-toggle.tsx`)
 and the ladder's toolbar: its
 name search (`components/ladder-search.tsx`, matching via `name-search.ts`, case- and
-accent-insensitive), the class filter (`icon-filter.tsx`), `ladder-toolbar.tsx`,
+accent-insensitive), the class and race filters (`icon-filter.tsx`), `ladder-toolbar.tsx`,
 `ladder-no-results.tsx`, and the sortable column headers (`sort-header.tsx`, with the
-sort state in `column-sort.ts`). It also holds what the Classic-era games say of a character
+sort state in `column-sort.ts`). In every game a filter takes
+several picks, which add up, and filters cross each other (`src/features/views/model/picks.ts`).
+It also holds what the Classic-era games say of a character
 the same way: the types (`api/character-types.ts`), the equipment sheet with its item
 tooltips and Wowhead's 3D model (`components/character-panel/`, told which game's content to
 load by a `WowheadEnv`), the ladder by level with what each one gained (`model/level-ladder.ts`),

@@ -144,6 +144,29 @@ describe('ClassicLadder', () => {
     expect(order()).toEqual(['Magi']);
   });
 
+  it('crosses the classes picked with the races, and clears both at once', async () => {
+    render(
+      <ClassicLadder
+        characters={[
+          character('Wari', 30),
+          character('Magi', 20, { characterClass: 'Mage', race: 'Undead' }),
+          character('Roga', 10, { characterClass: 'Rogue', race: 'Undead' }),
+        ]}
+        cachedCharacters={[]}
+        pending={[]}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Undead' }));
+    expect(order()).toEqual(['Magi', 'Roga']);
+    await userEvent.click(screen.getByRole('button', { name: 'Mage' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Warrior' }));
+    expect(order()).toEqual(['Magi']);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(order()).toEqual(['Wari', 'Magi', 'Roga']);
+  });
+
   it("opens a character's gear, stats and talents from anywhere on the row", async () => {
     render(
       <ClassicLadder

@@ -36,7 +36,7 @@ export function WowViewDetail() {
   } = useViewDetail(viewId);
 
   const sync = useSyncView(viewId);
-  const { classes, characterClass, pickClass } = useClassFilter(profiles);
+  const { classes, pickedClasses, setPickedClasses } = useClassFilter(profiles);
 
   useEffect(() => {
     if (viewId && !isViewIdValid) {
@@ -92,15 +92,15 @@ export function WowViewDetail() {
               cachedCharacters={cachedProfiles}
               season={season}
               classes={classes}
-              characterClass={characterClass}
-              onPickClass={pickClass}
+              pickedClasses={pickedClasses}
+              onPickClasses={setPickedClasses}
             />
             {season && (
               <DungeonGrid
                 profiles={profiles}
                 cachedProfiles={cachedProfiles}
                 season={season}
-                characterClass={characterClass}
+                pickedClasses={pickedClasses}
               />
             )}
           </>

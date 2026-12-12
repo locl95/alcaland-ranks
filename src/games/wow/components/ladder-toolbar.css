@@ -8,11 +8,27 @@
   border-bottom: 1px solid var(--rule);
 }
 
+/* The clear button takes its room from the search, so the icons don't move while being picked. */
+.ladder-toolbar-end {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.ladder-toolbar-end:has(.ladder-search) {
+  width: 14rem;
+  max-width: 100%;
+}
+
 /* Narrow, each control gets a line of its own, in order: class filter, race filter, search. */
 @media (max-width: 640px) {
   .ladder-toolbar {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .ladder-toolbar-end:has(.ladder-search) {
+    width: 100%;
   }
 }
 

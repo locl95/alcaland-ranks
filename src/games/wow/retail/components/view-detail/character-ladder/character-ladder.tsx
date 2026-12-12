@@ -9,6 +9,7 @@ import { EntityStatus } from '@/features/views/hooks/useSaveEntities.ts';
 import { characterKey } from '@/games/wow/retail/utils.ts';
 import { LadderRow } from './ladder-row.tsx';
 import { Pager } from '@/features/views/components/shared/pager.tsx';
+import { passesPicks } from '@/features/views/model/picks.ts';
 import { matchesName } from '@/games/wow/name-search.ts';
 import { LadderSearch } from '@/games/wow/components/ladder-search.tsx';
 import { LadderToolbar } from '@/games/wow/components/ladder-toolbar.tsx';
@@ -25,9 +26,9 @@ interface CharacterLadderProps {
   cachedCharacters: WowProfile[];
   season: Season | null;
   classes: string[];
-  /** The class picked, or '' for all of them. */
-  characterClass: string;
-  onPickClass: (characterClass: string) => void;
+  /** The classes shown; none picked shows them all. */
+  pickedClasses: string[];
+  onPickClasses: (classes: string[]) => void;
 }
 
 export const CharacterLadder = memo(function CharacterLadder({
@@ -36,8 +37,8 @@ export const CharacterLadder = memo(function CharacterLadder({
   cachedCharacters,
   season,
   classes,
-  characterClass,
-  onPickClass,
+  pickedClasses,
+  onPickClasses,
 }: Readonly<CharacterLadderProps>) {
   const [isLadderOpen, setIsLadderOpen] = useState(true);
   const sortedCharacters = useMemo(
@@ -59,22 +60,23 @@ export const CharacterLadder = memo(function CharacterLadder({
           .map((character, index) => ({ character, index }))
           .filter(
             ({ character }) =>
-              (!characterClass || character.class === characterClass) &&
-              matchesName(character.name, search),
+              passesPicks(pickedClasses, character.class) && matchesName(character.name, search),
           ),
         sort,
       ),
-    [sortedCharacters, characterClass, search, sort],
+    [sortedCharacters, pickedClasses, search, sort],
   );
 
   // Sized by the whole ladder, so the options hold still while the search narrows it.
   const pageSize = usePageSize(sortedCharacters.length);
   const { pageItems, pagination } = useEntityPage(visibleCharacters, pageSize.rowsPerPage);
 
-  const filterBy = (set: (value: string) => void) => (value: string) => {
-    set(value);
-    pagination.goFirst();
-  };
+  const filterBy =
+    <T,>(set: (value: T) => void) =>
+    (value: T) => {
+      set(value);
+      pagination.goFirst();
+    };
   const sortBy = (key: LadderSort['key']) => {
     setSort((s) => nextSort(s, key));
     pagination.goFirst();
@@ -97,15 +99,17 @@ export const CharacterLadder = memo(function CharacterLadder({
           </span>
         </button>
         {/* The class filters the dungeons too, so it stays when the ladder is folded. */}
-        <LadderToolbar>
+        <LadderToolbar
+          search={isLadderOpen && <LadderSearch value={search} onChange={filterBy(setSearch)} />}
+          onClear={pickedClasses.length > 0 ? () => filterBy(onPickClasses)([]) : null}
+        >
           <IconFilter
             label="Class"
             options={classes}
             iconOf={(c) => CLASS_IMAGES[getClassImageKey(c)]}
-            value={characterClass}
-            onChange={filterBy(onPickClass)}
+            picked={pickedClasses}
+            onChange={filterBy(onPickClasses)}
           />
-          {isLadderOpen && <LadderSearch value={search} onChange={filterBy(setSearch)} />}
         </LadderToolbar>
         {isLadderOpen ? (
           <ChevronUp className="chevron-icon ladder-header-chevron" aria-hidden={true} />

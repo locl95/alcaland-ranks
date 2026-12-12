@@ -41,7 +41,7 @@ const makeLadder = (count: number) =>
   Array.from({ length: count }, (_, i) => makeProfile(i + 1, `Char${i + 1}`, 3000 - i * 10));
 
 function Ladder({ characters, cachedCharacters }: Record<string, WowProfile[]>) {
-  const { classes, characterClass, pickClass } = useClassFilter(characters);
+  const { classes, pickedClasses, setPickedClasses } = useClassFilter(characters);
   return (
     <CharacterLadder
       characters={characters}
@@ -49,8 +49,8 @@ function Ladder({ characters, cachedCharacters }: Record<string, WowProfile[]>) 
       cachedCharacters={cachedCharacters}
       season={null}
       classes={classes}
-      characterClass={characterClass}
-      onPickClass={pickClass}
+      pickedClasses={pickedClasses}
+      onPickClasses={setPickedClasses}
     />
   );
 }
@@ -221,6 +221,18 @@ describe('CharacterLadder — class filter', () => {
     await userEvent.click(paladin);
     await userEvent.click(paladin);
 
+    expect(rowTexts()).toHaveLength(4);
+  });
+
+  it('adds up the classes picked, and clears them all at once', async () => {
+    renderLadder(ladder);
+    expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Paladin' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Shaman' }));
+    expect(rowTexts()).toEqual(['#2 Uther', '#3 Thrall', '#4 Tirion']);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
     expect(rowTexts()).toHaveLength(4);
   });
 

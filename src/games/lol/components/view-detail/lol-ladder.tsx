@@ -13,6 +13,8 @@ import {
 import { PendingEntity } from '@/features/views/hooks/useSaveEntities.ts';
 import { useEntityPage } from '@/features/views/hooks/useEntityPage.ts';
 import { usePageSize } from '@/features/views/hooks/usePageSize.ts';
+import { togglePick } from '@/features/views/model/picks.ts';
+import { ClearFilters } from '@/features/views/components/shared/clear-filters.tsx';
 import { Pager } from '@/features/views/components/shared/pager.tsx';
 import { RiotId } from '@/games/lol/model/riot-id.ts';
 import { LolLadderRow } from './lol-ladder-row.tsx';
@@ -45,7 +47,7 @@ export function LolLadder({
   onQueueChange,
 }: Readonly<LolLadderProps>) {
   const [sort, setSort] = useState<Sort>({ key: 'rank', descending: true });
-  const [position, setPosition] = useState<Position | null>(null);
+  const [positions, setPositions] = useState<Position[]>([]);
   const [search, setSearch] = useState('');
   const dataDragonVersion = useDataDragonVersion();
 
@@ -56,10 +58,10 @@ export function LolLadder({
   const visibleEntries = useMemo(
     () =>
       sortLadder(
-        ladder.filter((entry) => matchesFilters(entry, position, search)),
+        ladder.filter((entry) => matchesFilters(entry, positions, search)),
         sort,
       ),
-    [ladder, position, search, sort],
+    [ladder, positions, search, sort],
   );
   // Sized by the whole ladder, so the options hold still while the filters narrow it.
   const pageSize = usePageSize(ladder.length);
@@ -99,12 +101,12 @@ export function LolLadder({
             <button
               key={key}
               type="button"
-              className={`lol-position-btn${position === key ? ' lol-position-btn--active' : ''}`}
-              aria-pressed={position === key}
+              className={`lol-position-btn${positions.includes(key) ? ' lol-position-btn--active' : ''}`}
+              aria-pressed={positions.includes(key)}
               aria-label={label}
               title={label}
               onClick={() => {
-                setPosition(position === key ? null : key);
+                setPositions(togglePick(positions, key));
                 pagination.goFirst();
               }}
             >
@@ -112,6 +114,14 @@ export function LolLadder({
             </button>
           ))}
         </div>
+        {positions.length > 0 && (
+          <ClearFilters
+            onClear={() => {
+              setPositions([]);
+              pagination.goFirst();
+            }}
+          />
+        )}
 
         <label className="lol-search">
           <Search className="lol-search-icon" aria-hidden={true} />
