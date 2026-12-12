@@ -22,7 +22,7 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem;
-  background: #d1d5db;
+  background: var(--panel-3);
   color: #000;
   font-size: 1.125rem;
 }

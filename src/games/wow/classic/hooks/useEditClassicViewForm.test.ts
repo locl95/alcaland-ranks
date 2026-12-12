@@ -61,6 +61,18 @@ describe('useEditClassicViewForm', () => {
     expect(result.current.canSave).toBe(false);
   });
 
+  it('asks to save the removal of a dead character before adding one of the same name', async () => {
+    const { result } = renderForm();
+    act(() => result.current.removeMember(DEAD));
+    expect(result.current.canSave).toBe(true);
+    await addCharacter(result, { name: 'Gone', realm: 'nekrosh' });
+
+    expect(result.current.errorMessage).toBe(
+      'Gone is being removed: save first, then add the new one.',
+    );
+    expect(result.current.canSave).toBe(false);
+  });
+
   it('keeps the dialog open with the error when saving fails', async () => {
     onSave.mockResolvedValue('This ladder has more characters than allowed.');
     const { result } = renderForm();

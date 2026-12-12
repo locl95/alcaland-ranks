@@ -1,5 +1,5 @@
 import { ClassicCharacter } from '@/games/wow/classic/api/classic-types.ts';
-import { hasOffHandWeapon, resistanceLines } from '@/games/wow/model/stats.ts';
+import { decimal, hasOffHandWeapon, percent, whole } from '@/games/wow/model/stats.ts';
 
 export interface ComparedStat {
   label: string;
@@ -12,10 +12,6 @@ export interface ComparedStat {
 export type Comparable = Pick<ClassicCharacter, 'stats' | 'items'>;
 
 type Reading = [label: string, value: string];
-
-const percent = (value: number) => `${value.toFixed(2)}%`;
-const decimal = (value: number) => value.toFixed(2);
-const whole = (value: number) => String(Math.round(value));
 
 /** A character's stats in o7gg's order, a list per group. The same lines for everyone. */
 const readings = ({ stats, items }: Comparable): Reading[][] => [
@@ -46,7 +42,15 @@ const readings = ({ stats, items }: Comparable): Reading[][] => [
     [stats.resource.type, whole(stats.resource.value)],
     ['Mana Regen', whole(stats.manaRegen)],
   ],
-  resistanceLines(stats).map(({ label, value }): Reading => [`${label} Resistance`, value]),
+  // All of them, though the backend may not send some: the two characters are compared line by line.
+  [
+    ['Arcane Resistance', whole(stats.resistances.arcane ?? 0)],
+    ['Fire Resistance', whole(stats.resistances.fire ?? 0)],
+    ['Nature Resistance', whole(stats.resistances.nature ?? 0)],
+    ['Frost Resistance', whole(stats.resistances.frost ?? 0)],
+    ['Shadow Resistance', whole(stats.resistances.shadow ?? 0)],
+    ['Holy Resistance', whole(stats.resistances.holy ?? 0)],
+  ],
 ];
 
 /** Two characters' stats side by side. Rage against mana is named as both. */

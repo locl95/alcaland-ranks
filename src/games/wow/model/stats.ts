@@ -10,9 +10,9 @@ export interface StatGroup {
   lines: StatLine[];
 }
 
-const percent = (value: number) => `${value.toFixed(2)}%`;
-const decimal = (value: number) => value.toFixed(2);
-const whole = (value: number) => String(Math.round(value));
+export const percent = (value: number) => `${value.toFixed(2)}%`;
+export const decimal = (value: number) => value.toFixed(2);
+export const whole = (value: number) => String(Math.round(value));
 
 /** Only an off-hand weapon has damage of its own; otherwise the backend sends an unarmed swing. */
 export const hasOffHandWeapon = (items: WowItem[] | null | undefined): boolean =>

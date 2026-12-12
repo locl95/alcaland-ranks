@@ -25,8 +25,20 @@ export function useEditClassicViewForm(
     notFoundHint: NOT_FOUND_HINT,
   });
 
+  // A Hardcore name can be taken again after its death, but saving tells characters apart by name:
+  // the dead one out and the new one in, at once, would look like no change.
+  const isIn = (list: CharacterRef[], row: CharacterRef) =>
+    list.some((member) => characterKey(member) === characterKey(row));
+  const replacement = entityRows.addedRows.find(
+    (row) => isIn(members, row) && !isIn(form.members, row),
+  );
+
   return {
     ...form,
+    canSave: form.canSave && !replacement,
+    errorMessage: replacement
+      ? `${formatCharacterName(replacement)} is being removed: save first, then add the new one.`
+      : form.errorMessage,
     rows: entityRows.rows,
     updateRow: entityRows.updateRow,
     verifyRow: entityRows.verifyRow,

@@ -60,4 +60,17 @@ describe('compareStats', () => {
   it('does not count an unarmed off hand as a weapon', () => {
     expect(stat(withStats({}), withStats({}), 'Off Hand DPS')?.values).toEqual(['0.00', '0.00']);
   });
+
+  it('compares the resistances when one character came without some', () => {
+    const without = withStats({ resistances: { fire: 1, shadow: 5, nature: 0, arcane: 0 } });
+    const full = withStats({
+      resistances: { fire: 0, shadow: 4, nature: 0, arcane: 0, frost: 7, holy: 0 },
+    });
+
+    expect(stat(full, without, 'Frost Resistance')).toMatchObject({
+      values: ['7', '0'],
+      winner: 0,
+    });
+    expect(stat(without, full, 'Shadow Resistance')).toMatchObject({ values: ['5', '4'] });
+  });
 });

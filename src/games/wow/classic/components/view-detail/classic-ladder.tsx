@@ -21,12 +21,14 @@ import { LadderSearch } from '@/games/wow/components/ladder-search.tsx';
 import { LadderNoResults } from '@/games/wow/components/ladder-no-results.tsx';
 import { LadderToolbar } from '@/games/wow/components/ladder-toolbar.tsx';
 import { IconFilter } from '@/games/wow/components/icon-filter.tsx';
+import { useComparison } from '@/games/wow/classic/hooks/useComparison.ts';
 import { usePicks } from '@/games/wow/hooks/usePicks.ts';
 import { CLASS_IMAGES, getClassImageKey } from '@/games/wow/class-images.ts';
 import { getRaceFilterImage } from '@/games/wow/race-images.ts';
 import { VANILLA_CLASSES } from '@/games/wow/classic/constants/classes.ts';
 import { passesPicks } from '@/features/views/model/picks.ts';
 import { ClassicLadderRow } from './classic-ladder-row.tsx';
+import { CompareActions } from './compare/compare-actions.tsx';
 import { CompareCharacters } from './compare/compare-characters.tsx';
 import { ClassicPendingRow } from './classic-pending-row.tsx';
 import { SortColumn } from './sort-column.tsx';
@@ -56,9 +58,7 @@ export function ClassicLadder({
   const [races, setRaces] = usePicks(raceOptions);
   const isFiltered = classes.length > 0 || races.length > 0;
   const [sort, setSort] = useState<LadderSort>(DEFAULT_SORT);
-  // The ids picked to compare; null when not picking. Both picked, `comparing` opens them.
-  const [picked, setPicked] = useState<number[] | null>(null);
-  const [comparing, setComparing] = useState(false);
+  const comparison = useComparison(characters);
   const visibleEntries = useMemo(
     () =>
       sortLadder(
@@ -93,25 +93,10 @@ export function ClassicLadder({
     pagination.goFirst();
   };
 
-  const togglePicked = (id: number) =>
-    setPicked((ids) => {
-      if (!ids) return ids;
-      if (ids.includes(id)) return ids.filter((other) => other !== id);
-      return ids.length < 2 ? [...ids, id] : ids;
-    });
-  // Looked up every time: a sync may have brought them up to date, or taken one away.
-  const [first, second] = (picked ?? []).flatMap((id) => characters.filter((c) => c.id === id));
-
-  if (comparing && first && second) {
+  if (comparison.isOpen && comparison.pair) {
     return (
       <section className="classic-ladder" aria-label="Character comparison">
-        <CompareCharacters
-          characters={[first, second]}
-          onClose={() => {
-            setComparing(false);
-            setPicked(null);
-          }}
-        />
+        <CompareCharacters characters={comparison.pair} onClose={comparison.stop} />
       </section>
     );
   }
@@ -172,10 +157,12 @@ export function ClassicLadder({
               key={entry.character.id}
               entry={entry}
               selection={
-                picked && {
-                  selected: picked.includes(entry.character.id),
-                  onToggle: () => togglePicked(entry.character.id),
-                }
+                comparison.isPicking
+                  ? {
+                      selected: comparison.isPicked(entry.character.id),
+                      onToggle: () => comparison.toggle(entry.character.id),
+                    }
+                  : null
               }
             />
           ))}
@@ -186,24 +173,7 @@ export function ClassicLadder({
       </table>
       {visibleEntries.length === 0 && visiblePending.length === 0 && <LadderNoResults />}
       <Pager label="Ladder pages" pagination={pagination} pageSize={pageSize} />
-      {characters.length > 1 && (
-        <div className="classic-compare">
-          <button
-            type="button"
-            onClick={() => {
-              setPicked(picked ? null : []);
-              setComparing(false);
-            }}
-          >
-            {picked ? 'Cancel' : 'Compare Characters'}
-          </button>
-          {first && second && (
-            <button type="button" className="classic-compare-go" onClick={() => setComparing(true)}>
-              Compare
-            </button>
-          )}
-        </div>
-      )}
+      {characters.length > 1 && <CompareActions comparison={comparison} />}
     </section>
   );
 }

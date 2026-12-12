@@ -1,0 +1,27 @@
+.compare-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0.5rem;
+}
+
+.compare-actions button {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 0.5rem;
+  background: #2563eb;
+  color: #fff;
+  cursor: pointer;
+}
+
+.compare-actions button:hover {
+  background: var(--beacon);
+}
+
+.compare-actions .compare-actions-go {
+  background: var(--up);
+}
+
+.compare-actions .compare-actions-go:hover {
+  background: #166534;
+}

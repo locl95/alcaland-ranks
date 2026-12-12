@@ -19,7 +19,7 @@
 .classic-panel-ilvl {
   padding: 0.25rem 0.5rem;
   border-radius: 0.5rem;
-  background: #d1d5db;
+  background: var(--panel-3);
   color: #000;
   font-size: 0.75rem;
 }

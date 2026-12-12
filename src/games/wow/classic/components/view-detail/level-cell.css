@@ -17,7 +17,7 @@
   height: 0.5rem;
   margin-top: 0.25rem;
   border-radius: 999px;
-  background: #e5e7eb;
+  background: var(--panel-2);
   overflow: hidden;
 }
 

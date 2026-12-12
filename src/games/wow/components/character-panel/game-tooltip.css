@@ -1,4 +1,4 @@
-/* The one piece of the Forever UI that leaves the leather theme on purpose:
+/* Looks the same in every game, whatever its theme, on purpose:
    the game's own tooltip, deep blue-black with a grey edge, is what players
    recognise an item or a talent by. Its colours live here, not in the theme. */
 .game-tooltip {
