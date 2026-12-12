@@ -131,6 +131,7 @@
   --panel-2: #374151;
   --ink: #fff;
   --ink-2: #e5e7eb;
+  --ink-3: #d1d5db;
   --ink-4: #9ca3af;
   min-height: 5rem;
   margin: 0;
@@ -144,22 +145,6 @@
   text-align: center;
 }
 
-/* o7gg's logo was the way back to its front page, so it goes in the back button, by the arrow. */
-:root[data-game='wow-classic'] .header-back-button {
-  gap: 0.5rem;
-  padding: 0 0 0 0.5rem;
-  border: none;
-  color: var(--ink-2);
-}
-
-:root[data-game='wow-classic'] .header-back-button::after {
-  content: '';
-  width: 4rem;
-  height: 4rem;
-  border-radius: var(--rad-md);
-  background: url('./assets/o7gg.jpg') center / cover;
-}
-
 @media (max-width: 640px) {
   :root[data-game='wow-classic'] .masthead-title {
     font-size: 1.75rem;
@@ -167,10 +152,5 @@
 
   :root[data-game='wow-classic'] .header-view-title {
     font-size: 2rem;
-  }
-
-  :root[data-game='wow-classic'] .header-back-button::after {
-    width: 3rem;
-    height: 3rem;
   }
 }
