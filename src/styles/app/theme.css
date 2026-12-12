@@ -96,6 +96,8 @@
   --danger: #ef5a5a;
   --danger-soft: rgba(239, 90, 90, 0.09);
   --danger-edge: rgba(239, 90, 90, 0.3);
+  --danger-ink: #ff9b9b;
+  --danger-bright: #ff8b8b;
 
   /* Type */
   --font-display: 'Saira Condensed', ui-sans-serif, system-ui, sans-serif;

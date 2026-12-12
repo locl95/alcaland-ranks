@@ -1,6 +1,6 @@
 import { WowProfession } from '@/games/wow/forever/api/forever-types.ts';
-import { EMPTY_SLOT_IMAGES } from '@/games/wow/forever/assets/gear-images.ts';
-import { GameTooltip } from './game-tooltip.tsx';
+import { EMPTY_SLOT_IMAGES } from '@/games/wow/assets/gear-images.ts';
+import { GameTooltip } from '@/games/wow/components/character-panel/game-tooltip.tsx';
 import './profession-icon.css';
 
 const FALLBACK_ICON = EMPTY_SLOT_IMAGES.Tabard;

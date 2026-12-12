@@ -1,19 +1,20 @@
 import { EU_REALMS } from '@/games/wow/retail/constants/euRealms.ts';
 import { NA_REALMS } from '@/games/wow/retail/constants/naRealms.ts';
+import { RealmOption } from '@/games/wow/constants/realm-option.ts';
 import { entityKey } from '@/games/wow/retail/api/wow-entity-api.ts';
 
 export const NOT_FOUND_HINT = 'Check the name, realm and region.';
 
+export const realmsOf = (region: string): RealmOption[] =>
+  region.toLowerCase() === 'us' ? NA_REALMS : EU_REALMS;
+
 export const toRealmSlug = (realm: string, region: string): string => {
-  const realms = region.toLowerCase() === 'us' ? NA_REALMS : EU_REALMS;
-  const match = realms.find((r) => r.slug === realm || r.label === realm);
+  const match = realmsOf(region).find((r) => r.slug === realm || r.label === realm);
   return match?.slug ?? realm.trim().toLowerCase().replace(/\s+/g, '-');
 };
 
-export const toRealmLabel = (slug: string, region: string): string => {
-  const realms = region.toLowerCase() === 'us' ? NA_REALMS : EU_REALMS;
-  return realms.find((r) => r.slug === slug)?.label ?? slug;
-};
+export const toRealmLabel = (slug: string, region: string): string =>
+  realmsOf(region).find((r) => r.slug === slug)?.label ?? slug;
 
 /** Identifies a character whether its realm is a display name or a slug. */
 export const characterKey = (c: { name: string; realm: string; region: string }): string =>

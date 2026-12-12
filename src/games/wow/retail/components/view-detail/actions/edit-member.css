@@ -1,0 +1,65 @@
+.wow-edit-member {
+  flex: 1;
+  min-width: 0;
+}
+
+.wow-edit-member-top,
+.wow-edit-member-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* On a phone, the class drops below a long name instead of cutting it. */
+.wow-edit-member-top {
+  flex-wrap: wrap;
+  row-gap: 0.125rem;
+}
+
+.wow-edit-member-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: 0.015em;
+  text-transform: capitalize;
+}
+
+/* Background comes from CLASS_COLORS in edit-member.tsx — one source of truth. */
+.wow-edit-member-class {
+  padding: 0.0625rem 0.4375rem;
+  border-radius: 3px;
+  font-size: 0.6875rem;
+  color: #08111c;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.wow-edit-member-class--on-dark {
+  color: #fff;
+}
+
+.wow-edit-member-meta {
+  font-size: 0.75rem;
+  color: var(--ink-3);
+}
+
+.wow-edit-member-place {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wow-edit-member-realm {
+  text-transform: capitalize;
+}
+
+/* Colour comes from the rarity ramp via getScoreClass, like every other score. */
+.wow-edit-member-score {
+  font-size: 0.875rem;
+  font-weight: 500;
+}

@@ -32,9 +32,9 @@ vi.mock('./dungeon-grid/dungeon-grid.tsx', () => ({
   DungeonGrid: () => <div data-testid="dungeon-grid" />,
 }));
 vi.mock('./actions/edit-view.tsx', () => ({
-  EditView: ({ onSave }: { onSave: (characters: unknown[]) => Promise<string | null> }) => (
+  EditView: ({ onClose }: { onClose: () => void }) => (
     <div data-testid="edit-view">
-      <button onClick={() => onSave([])}>Save</button>
+      <button onClick={onClose}>Close</button>
     </div>
   ),
 }));
@@ -142,20 +142,10 @@ describe('WowViewDetail — edit button', () => {
     expect(screen.getByTestId('edit-view')).toBeInTheDocument();
   });
 
-  it('closes the edit panel when the save is accepted', async () => {
-    renderView({ canEdit: true, saveCharacters: vi.fn().mockResolvedValue(null) });
+  it('closes the edit panel when it asks to', async () => {
+    renderView({ canEdit: true });
     await userEvent.click(screen.getByRole('button', { name: /edit/i }));
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(screen.queryByTestId('edit-view')).not.toBeInTheDocument();
-  });
-
-  it('keeps the edit panel open when the save is rejected', async () => {
-    renderView({
-      canEdit: true,
-      saveCharacters: vi.fn().mockResolvedValue('This ladder has more characters than allowed.'),
-    });
-    await userEvent.click(screen.getByRole('button', { name: /edit/i }));
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-    expect(screen.getByTestId('edit-view')).toBeInTheDocument();
   });
 });

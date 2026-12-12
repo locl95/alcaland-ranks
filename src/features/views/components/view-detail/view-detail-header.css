@@ -1,8 +1,8 @@
-/* Header is a three-column grid so the title stays optically centred, but the
-   columns are sized to content instead of 1fr/auto/1fr, which left a wide
-   empty band either side of the title on desktop. */
+/* The sides share what the title leaves, so it sits in the middle of the page however wide
+   the buttons are. A long title takes that space from them before it is cut. */
 .view-detail-header {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, max-content) minmax(max-content, 1fr);
   align-items: center;
   gap: 1rem;
   padding-bottom: 1.25rem;
@@ -20,7 +20,7 @@
   align-items: center;
   justify-content: center;
   border-radius: var(--rad-md);
-  flex-shrink: 0;
+  justify-self: start;
   transition:
     color var(--motion-base),
     background var(--motion-base),
@@ -40,8 +40,6 @@
   letter-spacing: 0.01em;
   color: var(--ink);
   line-height: 1.1;
-  flex: 1;
-  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -52,7 +50,6 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 0.25rem;
-  flex-shrink: 0;
 }
 
 .header-actions-buttons {
@@ -146,7 +143,6 @@
   .header-edit-button,
   .header-sync-button {
     padding: 0.5rem;
-    flex-shrink: 0;
   }
 
   .header-last-synced {

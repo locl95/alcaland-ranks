@@ -47,8 +47,8 @@ test.describe('WoW ladder edit', () => {
     await page.getByRole('button', { name: 'Edit' }).click();
     await expect(page.getByText('Edit your ladder')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Delete' }).click();
-    await page.getByRole('button', { name: 'Done' }).click();
+    await page.getByRole('button', { name: 'Remove Arthas' }).click();
+    await page.getByRole('button', { name: 'Save' }).click();
 
     await expect(page.getByText('No characters in this ladder')).toBeVisible();
   });
@@ -77,11 +77,7 @@ test.describe('WoW ladder edit', () => {
       page.getByText('Fake was not found. Check the name, realm and region.'),
     ).toBeVisible();
 
-    await expect(page.locator('.character-edit-row')).toHaveCount(1);
-    await expect(page.getByRole('button', { name: 'Done' })).toBeDisabled();
-
-    await page.getByPlaceholder('Name').fill('');
-    await expect(page.getByRole('button', { name: 'Done' })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Save' })).toBeDisabled();
   });
 
   test('edit: blocks saving while a typed character has not been added', async ({ page }) => {
@@ -91,9 +87,10 @@ test.describe('WoW ladder edit', () => {
     await page.getByText('My Ladder').click();
     await page.getByRole('button', { name: 'Edit' }).click();
 
-    await expect(page.getByRole('button', { name: 'Done' })).toBeEnabled();
+    await page.getByRole('button', { name: 'Remove Arthas' }).click();
+    await expect(page.getByRole('button', { name: 'Save' })).toBeEnabled();
     await page.getByPlaceholder('Name').fill('Sylvanas');
-    await expect(page.getByRole('button', { name: 'Done' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Save' })).toBeDisabled();
   });
 });
 
@@ -132,22 +129,17 @@ test.describe('WoW Retail: editing a ladder', () => {
     await page.goto(`/wow/${VALID_VIEW_ID}`);
     await page.getByRole('button', { name: 'Edit' }).click();
     const dialog = page.getByRole('dialog', { name: 'Edit your ladder' });
-    await dialog
-      .locator('.character-edit-row')
-      .filter({ hasText: 'Jaina' })
-      .getByRole('button', { name: 'Delete' })
-      .click();
+    await dialog.getByRole('button', { name: 'Remove Jaina' }).click();
     await dialog.getByPlaceholder('Name', { exact: true }).fill('Sylvanas');
     await pickRealm(page, 'Silvermoon');
     await dialog.getByRole('button', { name: 'Add', exact: true }).click();
-    await dialog.getByRole('button', { name: 'Done' }).click();
+    await expect(dialog.getByTitle('Character found')).toBeVisible();
+    await dialog.getByRole('button', { name: 'Save' }).click();
 
     await expect(dialog).toBeHidden();
-    // Retail lists a ladder's characters newest first.
     expect(backend.edited()).toEqual({
       name: 'My Ladder',
       entities: [
-        { type: 'wow', name: 'Sylvanas', region: 'eu', realm: 'silvermoon', alias: null },
         {
           type: 'wow',
           name: 'Arthas',
@@ -155,6 +147,7 @@ test.describe('WoW Retail: editing a ladder', () => {
           realm: 'tarren-mill',
           alias: 'The Lich King',
         },
+        { type: 'wow', name: 'Sylvanas', region: 'eu', realm: 'silvermoon', alias: null },
       ],
       published: true,
       featured: false,
@@ -192,7 +185,8 @@ test.describe('WoW Retail: editing a ladder', () => {
       await editDialog.getByPlaceholder('Name', { exact: true }).fill('Sylvanas');
       await pickRealm(page, 'Silvermoon');
       await editDialog.getByRole('button', { name: 'Add', exact: true }).click();
-      await editDialog.getByRole('button', { name: 'Done' }).click();
+      await expect(editDialog.getByTitle('Character found')).toBeVisible();
+      await editDialog.getByRole('button', { name: 'Save' }).click();
 
       const errorDialog = page.getByRole('dialog', { name: "Some characters couldn't be synced" });
       await expect(errorDialog.getByText('Sylvanas')).toBeVisible();

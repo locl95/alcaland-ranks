@@ -1,6 +1,6 @@
 import { FormEvent, useState } from 'react';
 import { View } from '@/features/views/model/view.ts';
-import { userRequest } from '@/shared/api/httpClient.ts';
+import { createLadder } from '@/features/views/api/viewApi.ts';
 import {
   formatDuplicateMessage,
   formatLimitError,
@@ -36,32 +36,13 @@ export function useCreateLolViewForm(onClose: () => void, onCreateView: (view: V
     setIsSubmitting(true);
 
     try {
-      const { id: operationId, resourceId } = await userRequest<{ id: string; resourceId: string }>(
-        'POST',
-        '/views',
-        {
-          name,
+      onCreateView(
+        await createLadder({
+          name: name,
           entities: addedPlayers.map((p) => ({ type: 'lol', ...p })),
-          published: true,
-          featured: false,
           game: 'LOL',
-        },
+        }),
       );
-
-      onCreateView({
-        operationId,
-        simpleView: {
-          id: resourceId,
-          name,
-          owner: '',
-          published: true,
-          entitiesIds: addedPlayers.map((_, i) => i),
-          game: 'LOL',
-          featured: false,
-        },
-        status: 'pending',
-      });
-
       onClose();
     } catch (err) {
       setSubmitError(

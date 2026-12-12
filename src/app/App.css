@@ -22,7 +22,7 @@
    band of flat colour under the content. Backgrounds stay on .app-layout. */
 .page {
   flex: 1;
-  padding: 2.5rem 2rem 3rem;
+  padding: 1.5rem 2rem 3rem;
 }
 
 .page-inner {
@@ -37,6 +37,6 @@
 
 @media (max-width: 640px) {
   .page {
-    padding: 1.25rem 1rem 2rem;
+    padding: 1rem 1rem 2rem;
   }
 }

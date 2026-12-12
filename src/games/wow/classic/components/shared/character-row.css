@@ -1,0 +1,43 @@
+.classic-character-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.classic-character-row > .form-input {
+  flex: 1;
+}
+
+/* Name and buttons on one line, region and realm on the next: they do not fit one on a phone. */
+@media (max-width: 640px) {
+  .classic-character-row {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'name   name  action remove'
+      'region realm realm  realm';
+  }
+
+  /* Direct child: the realm's own input is a .form-input too. */
+  .classic-character-row > .form-input {
+    grid-area: name;
+  }
+
+  .classic-character-row > .form-select-region {
+    grid-area: region;
+    width: 100%;
+  }
+
+  .classic-character-row > .realm-combobox {
+    grid-area: realm;
+  }
+
+  .classic-character-row > .btn-icon-primary,
+  .classic-character-row > .verification-badge {
+    grid-area: action;
+  }
+
+  .classic-character-row > .btn-icon-outline {
+    grid-area: remove;
+  }
+}

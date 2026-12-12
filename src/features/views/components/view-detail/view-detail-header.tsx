@@ -1,6 +1,5 @@
-import { ReactNode } from 'react';
 import { formatDistanceToNow } from 'date-fns';
-import { ArrowLeft, RefreshCw } from 'lucide-react';
+import { ArrowLeft, Edit, RefreshCw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useGame } from '@/shared/game/game.ts';
 import { SyncViewResult } from '@/features/views/hooks/useSyncView.ts';
@@ -10,14 +9,17 @@ interface ViewDetailHeaderProps {
   title: string;
   sync: SyncViewResult;
   isSyncBlocked?: boolean;
-  actions?: ReactNode;
+  /** Opens the ladder's edit dialog; null for whoever can't edit it. */
+  onEdit: (() => void) | null;
+  isEditBlocked: boolean;
 }
 
 export function ViewDetailHeader({
   title,
   sync,
   isSyncBlocked = false,
-  actions,
+  onEdit,
+  isEditBlocked,
 }: Readonly<ViewDetailHeaderProps>) {
   const navigate = useNavigate();
   const game = useGame();
@@ -42,7 +44,17 @@ export function ViewDetailHeader({
             <RefreshCw className={`header-icon${isRunning ? ' spin' : ''}`} />
             {syncLabel && <span className="header-button-text">{syncLabel}</span>}
           </button>
-          {actions}
+          {onEdit && (
+            <button
+              className="header-edit-button"
+              onClick={onEdit}
+              disabled={isEditBlocked || isRunning}
+              title={isEditBlocked || isRunning ? 'Wait for sync to complete' : undefined}
+            >
+              <Edit className="header-icon" />
+              <span className="header-button-text">Edit</span>
+            </button>
+          )}
         </div>
         {lastSyncedAt && (
           <p className="header-last-synced">

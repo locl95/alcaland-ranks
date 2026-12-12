@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Edit } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useGame } from '@/shared/game/game.ts';
 import { useSyncView } from '@/features/views/hooks/useSyncView.ts';
@@ -15,7 +14,7 @@ import {
   formatCharacterName,
   toCharacterRef,
 } from '@/games/wow/forever/model/character.ts';
-import { regionLabel } from '@/games/wow/forever/constants/regions.ts';
+import { regionLabel } from '@/games/wow/constants/regions.ts';
 import { ForeverLadder } from './forever-ladder.tsx';
 import { EditForeverView } from './actions/edit-forever-view.tsx';
 import '@/features/views/components/shared/empty-state.css';
@@ -64,19 +63,8 @@ export function ForeverViewDetail() {
           title={viewName}
           sync={sync}
           isSyncBlocked={isSaving || isEditOpen}
-          actions={
-            canEdit && (
-              <button
-                className="header-edit-button"
-                onClick={() => setIsEditOpen(true)}
-                disabled={isSaving || sync.isRunning}
-                title={isSaving || sync.isRunning ? 'Wait for sync to complete' : undefined}
-              >
-                <Edit className="header-icon" />
-                <span className="header-button-text">Edit</span>
-              </button>
-            )
-          }
+          onEdit={canEdit ? () => setIsEditOpen(true) : null}
+          isEditBlocked={isSaving}
         />
 
         {characters.length === 0 && pending.length === 0 ? (

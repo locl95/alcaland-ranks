@@ -12,3 +12,6 @@ export function parseWowheadItem(xml: string): WowheadItemDisplay | null {
     ? { displayId: Number(displayId), inventoryType: Number(inventoryType) }
     : null;
 }
+
+/** The game, as Wowhead names it in its paths. */
+export type WowheadEnv = 'classic' | 'forever';

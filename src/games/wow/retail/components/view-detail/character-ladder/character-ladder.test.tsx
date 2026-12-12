@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { CharacterLadder } from './character-ladder.tsx';
+import { useClassFilter } from '@/games/wow/retail/hooks/useClassFilter.ts';
 import { WowProfile } from '@/games/wow/retail/api/wow-types.ts';
 
 vi.mock('./ladder-row.tsx', () => ({
@@ -39,15 +40,23 @@ const makeProfile = (id: number, name: string, score: number): WowProfile => ({
 const makeLadder = (count: number) =>
   Array.from({ length: count }, (_, i) => makeProfile(i + 1, `Char${i + 1}`, 3000 - i * 10));
 
-const renderLadder = (characters: WowProfile[], cachedCharacters: WowProfile[] = []) =>
-  render(
+function Ladder({ characters, cachedCharacters }: Record<string, WowProfile[]>) {
+  const { classes, pickedClasses, setPickedClasses } = useClassFilter(characters);
+  return (
     <CharacterLadder
       characters={characters}
       pendingStatuses={new Map()}
       cachedCharacters={cachedCharacters}
       season={null}
-    />,
+      classes={classes}
+      pickedClasses={pickedClasses}
+      onPickClasses={setPickedClasses}
+    />
   );
+}
+
+const renderLadder = (characters: WowProfile[], cachedCharacters: WowProfile[] = []) =>
+  render(<Ladder characters={characters} cachedCharacters={cachedCharacters} />);
 
 describe('CharacterLadder', () => {
   it('sorts characters by score descending', () => {
@@ -213,6 +222,28 @@ describe('CharacterLadder — class filter', () => {
     await userEvent.click(paladin);
 
     expect(rowTexts()).toHaveLength(4);
+  });
+
+  it('adds up the classes picked, and clears them all at once', async () => {
+    renderLadder(ladder);
+    expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Paladin' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Shaman' }));
+    expect(rowTexts()).toEqual(['#2 Uther', '#3 Thrall', '#4 Tirion']);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(rowTexts()).toHaveLength(4);
+  });
+
+  it('stays when the ladder is folded, as it filters the dungeons too', async () => {
+    renderLadder(ladder);
+    await userEvent.click(screen.getByRole('button', { name: 'Ladder' }));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Paladin' }));
+
+    expect(screen.getByRole('button', { name: 'Paladin' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByTestId('ladder-row-2')).not.toBeInTheDocument();
   });
 
   it('hides when the whole ladder is one class', () => {

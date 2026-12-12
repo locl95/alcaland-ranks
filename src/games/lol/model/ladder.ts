@@ -1,3 +1,4 @@
+import { passesPicks } from '@/features/views/model/picks.ts';
 import { riotIdKey } from '@/games/lol/model/riot-id.ts';
 import { League, LolPlayer, Position, Queue, QUEUE_KEYS } from '@/games/lol/api/lol-types.ts';
 import { lpChange, totalLp } from '@/games/lol/model/ranked.ts';
@@ -78,10 +79,10 @@ export function sortLadder(entries: LadderEntry[], { key, descending }: Sort): L
 
 export const matchesFilters = (
   { player, league }: LadderEntry,
-  position: Position | null,
+  positions: Position[],
   search: string,
 ): boolean => {
-  if (position && league?.teamPosition !== position) return false;
+  if (!passesPicks(positions, league?.teamPosition)) return false;
   const query = search.trim().toLowerCase();
   if (!query) return true;
   return [`${player.summonerName}#${player.summonerTag}`, league?.tier ?? 'unranked'].some((text) =>

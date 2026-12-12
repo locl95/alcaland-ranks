@@ -15,12 +15,14 @@ import {
   buildLadder,
   sortLadder,
 } from '@/games/wow/forever/model/ladder.ts';
-import { matchesName } from '@/games/wow/name-search.ts';
-import { LadderSearch } from '@/games/wow/components/ladder-search.tsx';
+import { matchesName } from '@/features/views/model/name-search.ts';
+import { NameSearch } from '@/features/views/components/shared/name-search.tsx';
 import { LadderToolbar } from '@/games/wow/components/ladder-toolbar.tsx';
 import { LadderNoResults } from '@/games/wow/components/ladder-no-results.tsx';
 import { CLASS_IMAGES, getClassImageKey } from '@/games/wow/class-images.ts';
 import { getRaceFilterImage } from '@/games/wow/race-images.ts';
+import { usePicks } from '@/games/wow/hooks/usePicks.ts';
+import { passesPicks } from '@/features/views/model/picks.ts';
 import { IconFilter } from '@/games/wow/components/icon-filter.tsx';
 import { SortHeader } from '@/games/wow/components/sort-header.tsx';
 import { nextSort } from '@/games/wow/column-sort.ts';
@@ -46,8 +48,6 @@ export function ForeverLadder({
     [characters, cachedCharacters],
   );
   const [search, setSearch] = useState('');
-  const [pickedClass, setPickedClass] = useState('');
-  const [pickedRace, setPickedRace] = useState('');
   const [sort, setSort] = useState<LadderSort>(DEFAULT_SORT);
   // The options come from the ladder itself, so there is no list of classes or races to keep up.
   const classes = useMemo(
@@ -55,9 +55,9 @@ export function ForeverLadder({
     [characters],
   );
   const races = useMemo(() => uniqueSorted(characters.map((c) => c.race)), [characters]);
-  // A pick the ladder no longer has (its last character was removed) stops filtering.
-  const characterClass = classes.includes(pickedClass) ? pickedClass : '';
-  const race = races.includes(pickedRace) ? pickedRace : '';
+  const [pickedClasses, setPickedClasses] = usePicks(classes);
+  const [pickedRaces, setPickedRaces] = usePicks(races);
+  const isFiltered = pickedClasses.length > 0 || pickedRaces.length > 0;
   // Each entry keeps its real standing, so a filtered or sorted row still shows its place in the ladder.
   const visibleEntries = useMemo(
     () =>
@@ -66,27 +66,28 @@ export function ForeverLadder({
           .map((entry, index) => ({ entry, position: index + 1 }))
           .filter(
             ({ entry: { character } }) =>
-              (!characterClass || character.characterClass === characterClass) &&
-              (!race || character.race === race) &&
+              passesPicks(pickedClasses, character.characterClass) &&
+              passesPicks(pickedRaces, character.race) &&
               matchesName(formatCharacterName(character), search),
           ),
         sort,
       ),
-    [entries, characterClass, race, search, sort],
+    [entries, pickedClasses, pickedRaces, search, sort],
   );
   // A pending character has no class or race yet, so it can only match an unfiltered ladder.
-  const visiblePending =
-    characterClass || race
-      ? []
-      : pending.filter(({ entity }) => matchesName(formatCharacterName(entity), search));
+  const visiblePending = isFiltered
+    ? []
+    : pending.filter(({ entity }) => matchesName(formatCharacterName(entity), search));
   // Sized by the whole ladder, so the options hold still while the filters narrow it.
   const pageSize = usePageSize(entries.length);
   const { pageItems, pagination } = useEntityPage(visibleEntries, pageSize.rowsPerPage);
 
-  const filterBy = (set: (value: string) => void) => (value: string) => {
-    set(value);
-    pagination.goFirst();
-  };
+  const filterBy =
+    <T,>(set: (value: T) => void) =>
+    (value: T) => {
+      set(value);
+      pagination.goFirst();
+    };
   const sortBy = (key: LadderSort['key']) => {
     setSort((s) => nextSort(s, key));
     pagination.goFirst();
@@ -94,22 +95,33 @@ export function ForeverLadder({
 
   return (
     <section className="forever-ladder" aria-label="Ladder">
-      <LadderToolbar>
+      <LadderToolbar
+        search={
+          <NameSearch label="Search character" value={search} onChange={filterBy(setSearch)} />
+        }
+        onClear={
+          isFiltered
+            ? () => {
+                filterBy(setPickedClasses)([]);
+                filterBy(setPickedRaces)([]);
+              }
+            : null
+        }
+      >
         <IconFilter
           label="Class"
           options={classes}
           iconOf={(c) => CLASS_IMAGES[getClassImageKey(c)]}
-          value={characterClass}
-          onChange={filterBy(setPickedClass)}
+          picked={pickedClasses}
+          onChange={filterBy(setPickedClasses)}
         />
         <IconFilter
           label="Race"
           options={races}
           iconOf={getRaceFilterImage}
-          value={race}
-          onChange={filterBy(setPickedRace)}
+          picked={pickedRaces}
+          onChange={filterBy(setPickedRaces)}
         />
-        <LadderSearch value={search} onChange={filterBy(setSearch)} />
       </LadderToolbar>
       <div className="forever-ladder-cols">
         <span className="eyebrow">Character</span>

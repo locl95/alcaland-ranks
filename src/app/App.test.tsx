@@ -15,6 +15,10 @@ vi.mock('@/games/wow/forever/components/landing/forever-landing.tsx', () => ({
   ForeverLanding: () => <div data-testid="forever-landing" />,
 }));
 
+vi.mock('@/games/wow/classic/components/landing/classic-landing.tsx', () => ({
+  ClassicLanding: () => <div data-testid="classic-landing" />,
+}));
+
 vi.mock('@/games/wow/retail/components/view-detail/wow-view-detail.tsx', () => ({
   WowViewDetail: () => <div data-testid="view-detail">{useLocation().pathname}</div>,
 }));
@@ -49,6 +53,11 @@ describe('App routing', () => {
   it('serves the WoW Forever landing under /wow-forever', () => {
     renderAt('/wow-forever');
     expect(screen.getByTestId('forever-landing')).toBeInTheDocument();
+  });
+
+  it('serves the WoW Classic landing under /wow-classic', () => {
+    renderAt('/wow-classic');
+    expect(screen.getByTestId('classic-landing')).toBeInTheDocument();
   });
 
   it('opens a ladder under its game path', () => {

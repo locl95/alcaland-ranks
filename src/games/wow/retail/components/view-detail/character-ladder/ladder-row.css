@@ -309,7 +309,7 @@
   .ladder-row-inner {
     flex-wrap: nowrap;
     gap: 0.5rem;
-    padding: 0.625rem 0.5rem;
+    padding: 0.4375rem 0.5rem;
     align-items: center;
   }
 
@@ -322,14 +322,14 @@
   }
 
   .rank-number {
-    width: 1.125rem;
-    font-size: 0.75rem;
+    width: 1rem;
+    font-size: 0.6875rem;
   }
 
   .ladder-rank .class-icon,
   .ladder-rank .race-icon {
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 1.0625rem;
+    height: 1.0625rem;
   }
 
   .ladder-character-guild {
@@ -348,7 +348,7 @@
   }
 
   .ladder-character-name {
-    font-size: 1rem;
+    font-size: 0.875rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -373,6 +373,7 @@
 
   .ladder-character-meta {
     gap: 0.25rem;
+    margin-top: 0.125rem;
     flex-wrap: nowrap;
     overflow: hidden;
   }
@@ -399,13 +400,15 @@
   /* Smaller than on desktop, so the gains fit beside them (character-ladder.css). */
   .ladder-ilvl-value,
   .ladder-score-value {
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
   }
 
-  .ladder-ilvl-gain,
-  .ladder-score-gain {
-    margin-left: 0.25rem;
-    padding: 0 0.25rem;
-    font-size: 0.5625rem;
+  /* Scoped to the row: character-run.css styles .score-improvement too, and loads later. */
+  .ladder-ilvl .ladder-ilvl-gain,
+  .ladder-score .ladder-score-gain {
+    margin-left: 0.125rem;
+    padding: 0 0.125rem;
+    /* Half the number it goes with. */
+    font-size: 0.40625rem;
   }
 }

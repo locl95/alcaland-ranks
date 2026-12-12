@@ -16,7 +16,6 @@ import { useAppSelector } from '@/app/hooks.ts';
 import { selectIsAuthenticated, selectUsername } from '@/app/authSlice.ts';
 import { logout } from '@/features/auth/authApi.ts';
 import { useViewsData } from '@/features/views/hooks/useViewsData.ts';
-import { GameSwitcher } from '@/shared/components/game-switcher.tsx';
 import { useGame } from '@/shared/game/game.ts';
 import { View } from '@/features/views/model/view.ts';
 import { ViewResponse } from '@/features/views/api/view-types.ts';
@@ -86,7 +85,6 @@ export function ViewsPage({ mark, title, subtitle, copy, CreateDialog }: Readonl
   return (
     <div className="page">
       <div className="page-inner">
-        <GameSwitcher />
         <header className="masthead">
           <div className="masthead-brand">
             <img src={mark} alt="" aria-hidden={true} className="masthead-mark" />

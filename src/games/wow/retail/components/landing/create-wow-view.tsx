@@ -1,14 +1,8 @@
-import { useRef } from 'react';
-import * as Dialog from '@radix-ui/react-dialog';
-import { Plus, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { VerificationBadge } from '@/features/views/components/shared/verification-badge.tsx';
-import { hasOpenPopupInside } from '@/features/views/components/shared/dialog.ts';
-import '@/features/views/components/shared/dialog.css';
-import '@/features/views/components/shared/form-controls.css';
-import './create-wow-view.css';
+import { FormDialog } from '@/features/views/components/shared/form-dialog.tsx';
+import { EntityRowsList } from '@/features/views/components/shared/entity-rows-list.tsx';
 import { View } from '@/features/views/model/view.ts';
-import { RealmSelect } from '@/games/wow/retail/components/landing/realm-select.tsx';
+import { CharacterRow } from '@/games/wow/retail/components/shared/character-row.tsx';
 import { useCreateViewForm } from '@/games/wow/retail/hooks/useCreateViewForm.ts';
 import { CreateModeToggle } from '@/games/wow/components/create-mode-toggle.tsx';
 
@@ -34,125 +28,59 @@ export function CreateWowView({ onClose, onCreateView }: Readonly<CreateViewDial
     handleSubmit,
   } = useCreateViewForm(onClose, onCreateView);
 
-  const panelRef = useRef<HTMLDivElement>(null);
-
   return (
-    <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="dialog-overlay" />
-        <Dialog.Content
-          ref={panelRef}
-          className="dialog-panel dialog-panel--form"
-          aria-describedby={undefined}
-          onEscapeKeyDown={(e) => {
-            if (hasOpenPopupInside(panelRef.current)) e.preventDefault();
-          }}
-        >
-          <div className="dialog-header">
-            <Dialog.Title className="dialog-title">Create new m+ ladder</Dialog.Title>
-            <Dialog.Close className="dialog-close-btn" aria-label="Close">
-              <X size={20} />
-            </Dialog.Close>
-          </div>
+    <FormDialog
+      title="Create new m+ ladder"
+      submitLabel={isSubmitting ? 'Creating...' : 'Create'}
+      canSubmit={canSubmit}
+      blockedHint={
+        mode === 'guild' ? 'Add a guild' : 'Name the ladder and add at least one character'
+      }
+      onSubmit={handleSubmit}
+      onClose={onClose}
+    >
+      <CreateModeToggle mode={mode} onSelect={selectMode} />
 
-          <form className="dialog-form" onSubmit={handleSubmit}>
-            <div className="form-content">
-              <CreateModeToggle mode={mode} onSelect={selectMode} />
+      {mode === 'characters' && (
+        <div className="form-field">
+          <label className="form-label">Ladder name</label>
+          <input
+            className="form-input"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="e.g., Main Push Team"
+          />
+        </div>
+      )}
 
-              {mode === 'characters' && (
-                <div className="form-field">
-                  <label className="form-label">Ladder name</label>
-                  <input
-                    className="form-input"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g., Main Push Team"
-                  />
-                </div>
-              )}
+      <EntityRowsList>
+        {rows.map((row, index) => (
+          <CharacterRow
+            key={row.id}
+            character={row}
+            status={row.status}
+            canRemove={index < rows.length - 1}
+            isGuild={mode === 'guild'}
+            onChange={(changes) => updateRow(row.id, changes)}
+            onVerify={() => verifyRow(row.id)}
+            onRemove={() => removeRow(row.id)}
+          />
+        ))}
+      </EntityRowsList>
 
-              {rows.map((row, index) => (
-                <div key={row.id} className="entity-row">
-                  <input
-                    className="form-input"
-                    placeholder={mode === 'guild' ? 'Guild name' : 'Name'}
-                    value={row.name}
-                    onChange={(e) => updateRow(row.id, 'name', e.target.value)}
-                  />
+      {mode === 'guild' && <p className="form-hint">The whole roster is pulled in for you.</p>}
 
-                  <RealmSelect
-                    region={row.region}
-                    realm={row.realm}
-                    onRegionChange={(v) => updateRow(row.id, 'region', v)}
-                    onRealmChange={(v) => updateRow(row.id, 'realm', v)}
-                  />
-
-                  {row.status === 'draft' ? (
-                    <button
-                      type="button"
-                      className="btn-icon btn-icon-primary"
-                      onClick={() => verifyRow(row.id)}
-                      disabled={!row.name || !row.realm}
-                      title="Add"
-                    >
-                      <Plus size={16} />
-                    </button>
-                  ) : (
-                    <VerificationBadge
-                      status={row.status}
-                      noun={mode === 'guild' ? 'Guild' : 'Character'}
-                    />
-                  )}
-
-                  {index < rows.length - 1 && (
-                    <button
-                      type="button"
-                      className="btn-icon btn-icon-outline"
-                      onClick={() => removeRow(row.id)}
-                      title="Remove"
-                    >
-                      <X size={16} />
-                    </button>
-                  )}
-                </div>
-              ))}
-
-              {mode === 'guild' && (
-                <p className="form-hint">The whole roster is pulled in for you.</p>
-              )}
-
-              {errorMessage && (
-                <p className="form-error">
-                  {errorMessage}
-                  {trackedViewId && (
-                    <>
-                      {' '}
-                      <Link to={`/wow/${trackedViewId}`}>Go to it</Link>
-                    </>
-                  )}
-                </p>
-              )}
-            </div>
-
-            <div className="dialog-footer">
-              <button
-                type="submit"
-                className="btn btn-primary"
-                disabled={!canSubmit}
-                title={
-                  canSubmit
-                    ? undefined
-                    : mode === 'guild'
-                      ? 'Add a guild'
-                      : 'Name the ladder and add at least one character'
-                }
-              >
-                {isSubmitting ? 'Creating...' : 'Create'}
-              </button>
-            </div>
-          </form>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+      {errorMessage && (
+        <p className="form-error">
+          {errorMessage}
+          {trackedViewId && (
+            <>
+              {' '}
+              <Link to={`/wow/${trackedViewId}`}>Go to it</Link>
+            </>
+          )}
+        </p>
+      )}
+    </FormDialog>
   );
 }

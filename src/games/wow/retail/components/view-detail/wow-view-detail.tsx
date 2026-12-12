@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Edit } from 'lucide-react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useViewDetail } from '@/games/wow/retail/hooks/useViewDetail.ts';
+import { useClassFilter } from '@/games/wow/retail/hooks/useClassFilter.ts';
 import { useSyncView } from '@/features/views/hooks/useSyncView.ts';
 import { useGame } from '@/shared/game/game.ts';
 import { CharacterLadder } from './character-ladder/character-ladder.tsx';
@@ -35,18 +35,13 @@ export function WowViewDetail() {
   } = useViewDetail(viewId);
 
   const sync = useSyncView(viewId);
+  const { classes, pickedClasses, setPickedClasses } = useClassFilter(profiles);
 
   useEffect(() => {
     if (viewId && !isViewIdValid) {
       navigate(`/${game}`);
     }
   }, [viewId, isViewIdValid, navigate, game]);
-
-  const handleSavedCharacters = async (characters: typeof profiles) => {
-    const error = await saveCharacters(characters);
-    if (error === null) setIsEditOpen(false);
-    return error;
-  };
 
   if (!initialized) return null;
 
@@ -57,19 +52,8 @@ export function WowViewDetail() {
           title={viewName}
           sync={sync}
           isSyncBlocked={isSyncing || isEditOpen}
-          actions={
-            canEdit && (
-              <button
-                className="header-edit-button"
-                onClick={() => setIsEditOpen(!isEditOpen)}
-                disabled={isSyncing || sync.isRunning}
-                title={isSyncing || sync.isRunning ? 'Wait for sync to complete' : undefined}
-              >
-                <Edit className="header-icon" />
-                <span className="header-button-text">Edit</span>
-              </button>
-            )
-          }
+          onEdit={canEdit ? () => setIsEditOpen(true) : null}
+          isEditBlocked={isSyncing}
         />
 
         {profiles.length === 0 ? (
@@ -89,9 +73,17 @@ export function WowViewDetail() {
               pendingStatuses={pendingStatuses}
               cachedCharacters={cachedProfiles}
               season={season}
+              classes={classes}
+              pickedClasses={pickedClasses}
+              onPickClasses={setPickedClasses}
             />
             {season && (
-              <DungeonGrid profiles={profiles} cachedProfiles={cachedProfiles} season={season} />
+              <DungeonGrid
+                profiles={profiles}
+                cachedProfiles={cachedProfiles}
+                season={season}
+                pickedClasses={pickedClasses}
+              />
             )}
           </>
         )}
@@ -101,7 +93,7 @@ export function WowViewDetail() {
         <EditView
           characters={profiles}
           onClose={() => setIsEditOpen(false)}
-          onSave={handleSavedCharacters}
+          onSave={saveCharacters}
         />
       )}
 

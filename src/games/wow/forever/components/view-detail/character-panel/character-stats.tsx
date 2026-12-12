@@ -5,7 +5,7 @@ import {
   hasOffHandWeapon,
   resistanceLines,
   statGroups,
-} from '@/games/wow/forever/model/stats.ts';
+} from '@/games/wow/model/stats.ts';
 import './character-stats.css';
 
 /** The game's character pane numbers, in groups side by side. */

@@ -1,0 +1,274 @@
+/* o7gg's table, with its Tailwind classes written as the values they stood for. */
+.classic-ladder .ladder-toolbar {
+  padding: 0.5rem;
+  border: none;
+}
+
+/* The search goes first, away from the icons, with the clear button on their side. */
+.classic-ladder .ladder-toolbar-end {
+  flex-direction: row-reverse;
+  order: -1;
+  width: 18rem;
+  margin-right: auto;
+}
+
+.classic-ladder .ladder-toolbar .form-input {
+  height: 2rem;
+  border-radius: 0;
+}
+
+/* o7gg's icons have no frame: grey until picked. */
+.classic-ladder .ladder-icon-btn {
+  border: none;
+  border-radius: 0;
+  background: none;
+  opacity: 1;
+}
+
+.classic-ladder .ladder-icon-btn img {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+
+.classic-ladder .ladder-icon-btn[aria-pressed='false'] {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
+.classic-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+
+.classic-table thead {
+  background: var(--panel);
+}
+
+.classic-table th,
+.classic-table td {
+  border: 1px solid var(--rule);
+}
+
+.classic-table tbody td {
+  padding: 0.5rem 1rem;
+}
+
+.classic-row {
+  cursor: pointer;
+}
+
+.classic-row--horde {
+  background: #fef2f2;
+}
+
+.classic-row--alliance {
+  background: #eff6ff;
+}
+
+.classic-row--selected {
+  background: #fde047;
+}
+
+.classic-row--pending {
+  background: var(--panel);
+}
+
+.classic-pending {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.classic-table tbody .classic-cell-avatar {
+  width: 5rem;
+  padding: 0;
+}
+
+.classic-cell-avatar img {
+  display: block;
+  width: 4rem;
+  height: 4rem;
+  margin: 0 auto;
+}
+
+.classic-table tbody .classic-cell-character {
+  padding: 1rem;
+}
+
+.classic-character {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink-3);
+}
+
+.classic-character-who {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.classic-character-names {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.classic-character-name {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.classic-character-alias {
+  font-style: italic;
+}
+
+/* What moved since the last snapshot: places beside the name, levels beside the level. */
+.classic-gain {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.0625rem 0.25rem;
+  border-radius: var(--rad-sm);
+  color: var(--up);
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  white-space: nowrap;
+}
+
+.classic-gain--down {
+  color: var(--down);
+}
+
+.level-cell .classic-gain {
+  margin-left: 0.375rem;
+}
+
+.classic-last-login {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  margin-left: auto;
+  text-align: right;
+}
+
+.classic-cell-class {
+  width: 8.5rem;
+}
+
+.classic-cell-chevron {
+  width: 3.5rem;
+}
+
+.classic-cell-chevron button {
+  display: block;
+  margin: 0 auto;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.classic-cell-chevron svg {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.classic-cell-chevron [aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.classic-table tbody .classic-cell-panel {
+  padding: 1rem;
+  background: var(--panel);
+}
+
+.classic-panel-identity {
+  display: none;
+}
+
+/* No last login to sort by here, so its header keeps its place but not its arrow. */
+@media (max-width: 1023px) {
+  .classic-cell-avatar,
+  .classic-last-login,
+  .classic-head-character .sort-column {
+    display: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .classic-ladder .ladder-toolbar-end {
+    width: 100%;
+  }
+
+  .classic-table tbody td {
+    padding-right: 0.5rem;
+    padding-left: 0.5rem;
+  }
+
+  .classic-table tbody .classic-cell-character {
+    padding: 0.5rem;
+  }
+
+  .classic-character {
+    font-size: 0.6875rem;
+  }
+
+  .classic-character-names {
+    column-gap: 0.375rem;
+    margin-bottom: 0.125rem;
+  }
+
+  .classic-character-name {
+    font-size: 0.875rem;
+  }
+
+  .classic-gain {
+    font-size: 0.6875rem;
+  }
+
+  .level-cell .classic-gain {
+    margin-left: 0.25rem;
+  }
+
+  /* Half the number it goes with. */
+  .level-cell .classic-gain,
+  .classic-panel-ilvl .classic-gain {
+    padding: 0 0.125rem;
+    font-size: 0.5em;
+  }
+
+  .classic-cell-chevron {
+    width: 2rem;
+  }
+
+  .classic-cell-chevron svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .classic-table tbody .classic-cell-panel {
+    padding: 0.5rem;
+  }
+
+  .classic-panel-identity {
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 0.5rem;
+  }
+
+  .classic-panel-identity > img {
+    width: 4rem;
+    height: 4rem;
+  }
+
+  .classic-cell-class {
+    display: none;
+  }
+}

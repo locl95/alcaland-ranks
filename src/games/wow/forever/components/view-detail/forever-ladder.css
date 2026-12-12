@@ -399,9 +399,8 @@ button.forever-row[aria-expanded='true'] .forever-row-chevron {
   .forever-ladder {
     --col-gap: 0.5rem;
     --gain-ilvl: auto;
-    --gain-level: 2.125rem;
-    --col-ilvl: 3rem;
-    --col-level: 4rem;
+    --col-ilvl: 2.75rem;
+    --col-level: 4.25rem;
   }
 
   .forever-col-ilvl {
@@ -409,8 +408,32 @@ button.forever-row[aria-expanded='true'] .forever-row-chevron {
   }
 
   .forever-col-level {
+    justify-content: center;
     padding-right: 0;
-    text-align: right;
+  }
+
+  /* As much room on the left as the gain has on the right: the level stays in the middle,
+     under its header, with a gain or without. */
+  .forever-level {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+
+  .forever-level-value {
+    grid-column: 2;
+  }
+
+  .forever-level .forever-level-gain {
+    grid-column: 3;
+  }
+
+  .forever-level-xp {
+    grid-column: 1 / -1;
+    left: 1.125rem;
+    right: 1.125rem;
+  }
+
+  .forever-level-xp-track {
+    height: 3px;
   }
 
   .forever-ladder-cols {
@@ -419,15 +442,15 @@ button.forever-row[aria-expanded='true'] .forever-row-chevron {
 
   .forever-row {
     --row-start: 0.5rem;
-    --position: 1.125rem;
-    --portrait: 2.5rem;
-    --class-badge: 1.25rem;
-    padding: 0.625rem 0.75rem 0.625rem var(--row-start);
+    --position: 1rem;
+    --portrait: 1.75rem;
+    --class-badge: 0.875rem;
+    padding: 0.4375rem 0.75rem 0.4375rem var(--row-start);
   }
 
   .forever-row-position {
     width: var(--position);
-    font-size: 0.75rem;
+    font-size: 0.6875rem;
   }
 
   /* Smaller than the name, guild and tags beside it: the room goes to the name. */
@@ -459,23 +482,23 @@ button.forever-row[aria-expanded='true'] .forever-row-chevron {
   }
 
   .forever-row-name {
-    font-size: 0.9375rem;
+    font-size: 0.8125rem;
   }
 
   .forever-row-alias {
-    font-size: 0.6875rem;
-  }
-
-  .forever-guild {
-    font-size: 0.6875rem;
-  }
-
-  .forever-last-login {
     font-size: 0.625rem;
   }
 
+  .forever-guild {
+    font-size: 0.625rem;
+  }
+
+  .forever-last-login {
+    font-size: 0.5625rem;
+  }
+
   .forever-row-tags {
-    margin-top: 0.25rem;
+    margin-top: 0.125rem;
   }
 
   .forever-badge {
@@ -484,14 +507,15 @@ button.forever-row[aria-expanded='true'] .forever-row-chevron {
 
   .forever-ilvl-value,
   .forever-level-value {
-    font-size: 1.0625rem;
+    font-size: 0.8125rem;
   }
 
   .forever-ilvl .forever-level-gain,
   .forever-level .forever-level-gain {
-    margin-left: 0.25rem;
-    padding: 0 0.25rem;
-    font-size: 0.5625rem;
+    margin-left: 0.125rem;
+    padding: 0 0.125rem;
+    /* Half the number it goes with. */
+    font-size: 0.40625rem;
   }
 }
 

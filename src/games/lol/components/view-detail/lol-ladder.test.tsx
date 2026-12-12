@@ -57,7 +57,11 @@ const player = (name: string, solo?: League, flex?: League): LolPlayer => ({
 });
 
 const players = [
-  player('Silvy', league('SILVER', 'II', 40, 0.7), league('GOLD', 'IV', 10)),
+  player(
+    'Silvy',
+    { ...league('SILVER', 'II', 40, 0.7), teamPosition: 'JUNGLE' },
+    league('GOLD', 'IV', 10),
+  ),
   player('Goldie', league('GOLD', 'I', 5, 0.4, [soloMatch])),
   player('NoRanked'),
 ];
@@ -128,6 +132,18 @@ describe('LolLadder', () => {
 
     await userEvent.type(screen.getByRole('searchbox'), 'silver');
     expect(playerNames()).toEqual(['Silvy#EUW']);
+  });
+
+  it('filters by several positions at once, and clears them', async () => {
+    renderLadder();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Jungle' }));
+    expect(playerNames()).toEqual(['Silvy#EUW']);
+    await userEvent.click(screen.getByRole('button', { name: 'Top' }));
+    expect(playerNames()).toEqual(['Goldie#EUW', 'Silvy#EUW']);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(playerNames()).toHaveLength(3);
   });
 
   it('expands a player into their games in the selected queue and opens a matchup', async () => {

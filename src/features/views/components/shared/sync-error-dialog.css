@@ -102,5 +102,5 @@
 .sync-error-dismiss-btn:hover {
   background: rgba(239, 90, 90, 0.16);
   border-color: var(--danger);
-  color: #ff8b8b;
+  color: var(--danger-bright);
 }

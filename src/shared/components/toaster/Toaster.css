@@ -23,7 +23,7 @@
 .toast--error {
   border: 1px solid var(--danger-edge);
   border-left: 3px solid var(--danger);
-  color: #ff9b9b;
+  color: var(--danger-ink);
 }
 
 .toast--info {

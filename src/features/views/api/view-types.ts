@@ -1,7 +1,18 @@
-export interface ViewExtraArguments {
+/** The WoW Classic a ladder follows. Each has its own realms and characters. */
+export type ClassicMode = 'ERA' | 'ERA_HARDCORE' | 'ANNIVERSARY';
+
+export interface WowExtraArguments {
   type: 'wow';
   isGuild: boolean;
 }
+
+export interface WowClassicExtraArguments {
+  type: 'wow_classic';
+  mode: ClassicMode;
+  isGuild: boolean;
+}
+
+export type ViewExtraArguments = WowExtraArguments | WowClassicExtraArguments;
 
 export interface ViewDataResponse<T> {
   viewName: string;
@@ -12,7 +23,7 @@ export interface ViewMetadata {
   totalCount?: number | null;
 }
 
-export type Game = 'WOW' | 'LOL' | 'WOW_FOREVER';
+export type Game = 'WOW' | 'LOL' | 'WOW_FOREVER' | 'WOW_CLASSIC';
 
 export type VerifyResult = 'valid' | 'invalid' | 'unverified';
 

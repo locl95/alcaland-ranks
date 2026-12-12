@@ -30,8 +30,8 @@ async function addRow(
 ) {
   const rowId = result.current.rows[result.current.rows.length - 1].id;
   act(() => {
-    result.current.updateRow(rowId, 'name', name);
-    result.current.updateRow(rowId, 'realm', realm);
+    result.current.updateRow(rowId, { name });
+    result.current.updateRow(rowId, { realm });
   });
   await act(async () => result.current.verifyRow(rowId));
   return rowId;
@@ -136,15 +136,15 @@ describe('useCreateViewForm', () => {
 
       const rowId = result.current.rows[0].id;
       act(() => {
-        result.current.updateRow(rowId, 'name', 'Arthas');
-        result.current.updateRow(rowId, 'realm', 'tarren-mill');
+        result.current.updateRow(rowId, { name: 'Arthas' });
+        result.current.updateRow(rowId, { realm: 'tarren-mill' });
       });
       act(() => {
         result.current.verifyRow(rowId);
       });
       expect(result.current.rows[0].status).toBe('checking');
 
-      act(() => result.current.updateRow(rowId, 'name', 'Sylvanas'));
+      act(() => result.current.updateRow(rowId, { name: 'Sylvanas' }));
       expect(result.current.rows[0].status).toBe('draft');
 
       await act(async () => {
@@ -162,8 +162,8 @@ describe('useCreateViewForm', () => {
 
       const dupId = result.current.rows[1].id;
       act(() => {
-        result.current.updateRow(dupId, 'name', 'arthas');
-        result.current.updateRow(dupId, 'realm', 'tarren-mill');
+        result.current.updateRow(dupId, { name: 'arthas' });
+        result.current.updateRow(dupId, { realm: 'tarren-mill' });
       });
       await act(async () => result.current.verifyRow(dupId));
 
@@ -186,13 +186,13 @@ describe('useCreateViewForm', () => {
       await addRow(result, 'Arthas');
       const dupId = result.current.rows[1].id;
       act(() => {
-        result.current.updateRow(dupId, 'name', 'Arthas');
-        result.current.updateRow(dupId, 'realm', 'tarren-mill');
+        result.current.updateRow(dupId, { name: 'Arthas' });
+        result.current.updateRow(dupId, { realm: 'tarren-mill' });
       });
       await act(async () => result.current.verifyRow(dupId));
       expect(result.current.errorMessage).not.toBeNull();
 
-      act(() => result.current.updateRow(dupId, 'name', 'Sylvanas'));
+      act(() => result.current.updateRow(dupId, { name: 'Sylvanas' }));
       expect(result.current.errorMessage).toBeNull();
     });
 
@@ -207,8 +207,8 @@ describe('useCreateViewForm', () => {
 
       const rowId = result.current.rows[0].id;
       act(() => {
-        result.current.updateRow(rowId, 'name', 'Arthas');
-        result.current.updateRow(rowId, 'realm', 'tarren-mill');
+        result.current.updateRow(rowId, { name: 'Arthas' });
+        result.current.updateRow(rowId, { realm: 'tarren-mill' });
       });
       act(() => {
         result.current.verifyRow(rowId);
@@ -233,8 +233,8 @@ describe('useCreateViewForm', () => {
 
       const firstId = result.current.rows[0].id;
       act(() => {
-        result.current.updateRow(firstId, 'name', 'Arthas');
-        result.current.updateRow(firstId, 'realm', 'tarren-mill');
+        result.current.updateRow(firstId, { name: 'Arthas' });
+        result.current.updateRow(firstId, { realm: 'tarren-mill' });
       });
       act(() => {
         result.current.verifyRow(firstId);
@@ -242,8 +242,8 @@ describe('useCreateViewForm', () => {
 
       const secondId = result.current.rows[1].id;
       act(() => {
-        result.current.updateRow(secondId, 'name', 'Fake');
-        result.current.updateRow(secondId, 'realm', 'tarren-mill');
+        result.current.updateRow(secondId, { name: 'Fake' });
+        result.current.updateRow(secondId, { realm: 'tarren-mill' });
       });
       act(() => {
         result.current.verifyRow(secondId);
@@ -269,7 +269,7 @@ describe('useCreateViewForm', () => {
       const rowId = await addRow(result, 'Arthas');
       expect(result.current.rows[0].status).toBe('valid');
 
-      act(() => result.current.updateRow(rowId, 'name', 'Arthaz'));
+      act(() => result.current.updateRow(rowId, { name: 'Arthaz' }));
       expect(result.current.rows[0].status).toBe('draft');
     });
   });
@@ -330,8 +330,8 @@ describe('useCreateViewForm', () => {
 
       const rowId = result.current.rows[0].id;
       act(() => {
-        result.current.updateRow(rowId, 'name', 'Arthas');
-        result.current.updateRow(rowId, 'realm', 'tarren-mill');
+        result.current.updateRow(rowId, { name: 'Arthas' });
+        result.current.updateRow(rowId, { realm: 'tarren-mill' });
       });
       act(() => {
         result.current.verifyRow(rowId);
@@ -369,10 +369,10 @@ describe('useCreateViewForm', () => {
       expect(result.current.canSubmit).toBe(true);
 
       const trailingId = result.current.rows[1].id;
-      act(() => result.current.updateRow(trailingId, 'name', 'Sylvanas'));
+      act(() => result.current.updateRow(trailingId, { name: 'Sylvanas' }));
       expect(result.current.canSubmit).toBe(false);
 
-      act(() => result.current.updateRow(trailingId, 'name', ''));
+      act(() => result.current.updateRow(trailingId, { name: '' }));
       expect(result.current.canSubmit).toBe(true);
     });
   });
@@ -431,14 +431,14 @@ describe('useCreateViewForm', () => {
 
       const trailingId = result.current.rows[1].id;
       act(() => {
-        result.current.updateRow(trailingId, 'name', 'Sylvanas');
-        result.current.updateRow(trailingId, 'realm', 'silvermoon');
+        result.current.updateRow(trailingId, { name: 'Sylvanas' });
+        result.current.updateRow(trailingId, { realm: 'silvermoon' });
       });
 
       await act(async () => result.current.handleSubmit(makeSubmitEvent()));
       expect(mockUserRequest).not.toHaveBeenCalled();
 
-      act(() => result.current.updateRow(trailingId, 'name', ''));
+      act(() => result.current.updateRow(trailingId, { name: '' }));
       await act(async () => result.current.handleSubmit(makeSubmitEvent()));
 
       expect(mockUserRequest).toHaveBeenCalledWith(
@@ -495,8 +495,8 @@ describe('useCreateViewForm', () => {
     ) => {
       const rowId = result.current.rows[0].id;
       act(() => {
-        result.current.updateRow(rowId, 'name', name);
-        result.current.updateRow(rowId, 'realm', realm);
+        result.current.updateRow(rowId, { name });
+        result.current.updateRow(rowId, { realm });
       });
       await act(async () => result.current.verifyRow(rowId));
       return rowId;
@@ -592,7 +592,7 @@ describe('useCreateViewForm', () => {
         act(() => result.current.selectMode('guild'));
         const rowId = await addGuild(result);
 
-        act(() => result.current.updateRow(rowId, 'name', 'Otra Guild'));
+        act(() => result.current.updateRow(rowId, { name: 'Otra Guild' }));
 
         expect(result.current.trackedViewId).toBeNull();
         expect(result.current.errorMessage).toBeNull();
@@ -616,8 +616,8 @@ describe('useCreateViewForm', () => {
         act(() => result.current.setName('My Ladder'));
         const rowId = result.current.rows[0].id;
         act(() => {
-          result.current.updateRow(rowId, 'name', 'Frikis y un Calvo');
-          result.current.updateRow(rowId, 'realm', 'dun-modr');
+          result.current.updateRow(rowId, { name: 'Frikis y un Calvo' });
+          result.current.updateRow(rowId, { realm: 'dun-modr' });
         });
         expect(result.current.canSubmit).toBe(false);
 
@@ -710,8 +710,8 @@ describe('useCreateViewForm', () => {
         act(() => result.current.setName('Guild Ladder'));
         const rowId = result.current.rows[0].id;
         act(() => {
-          result.current.updateRow(rowId, 'name', 'Frikis y un Calvo');
-          result.current.updateRow(rowId, 'realm', 'dun-modr');
+          result.current.updateRow(rowId, { name: 'Frikis y un Calvo' });
+          result.current.updateRow(rowId, { realm: 'dun-modr' });
         });
 
         await act(async () => result.current.handleSubmit(makeSubmitEvent()));

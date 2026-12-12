@@ -1,12 +1,8 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
-import {
-  ForeverCharacter,
-  WowItem,
-  WowStats,
-  WowTalentTree,
-} from '@/games/wow/forever/api/forever-types.ts';
+import { WowItem, WowStats } from '@/games/wow/api/character-types.ts';
+import { ForeverCharacter, WowTalentTree } from '@/games/wow/forever/api/forever-types.ts';
 import { ForeverLadder } from './forever-ladder.tsx';
 
 // Only the Orc has race art here, as if just its files had been added.
@@ -588,10 +584,21 @@ describe('ForeverLadder', () => {
     expect(names()).toEqual(['Brakk Test']);
     expect(orc).toHaveAttribute('aria-pressed', 'true');
 
+    // Picks of the same filter add up: Druids and Warriors that are Orcs.
+    await userEvent.click(classes.getByRole('button', { name: 'Warrior' }));
+    expect(names()).toEqual(['Daxan Test', 'Brakk Test']);
+    await userEvent.click(classes.getByRole('button', { name: 'Warrior' }));
+
     // Clicking a picked icon again clears it.
     await userEvent.click(classes.getByRole('button', { name: 'Druid' }));
     await userEvent.click(orc);
     expect(names()).toEqual(['Daxan Test', 'Siempre Test', 'Brakk Test', 'Dax Alt']);
+
+    // And one button clears both filters.
+    await userEvent.click(classes.getByRole('button', { name: 'Druid' }));
+    await userEvent.click(orc);
+    await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(names()).toHaveLength(4);
   });
 
   it('shows a chevron that flips when the row opens', async () => {

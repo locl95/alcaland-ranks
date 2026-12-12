@@ -1,4 +1,4 @@
-import { RealmOption } from './euRealms.ts';
+import { RealmOption } from '@/games/wow/constants/realm-option.ts';
 
 export const NA_REALMS: RealmOption[] = [
   { label: 'Aegwynn', slug: 'aegwynn' },

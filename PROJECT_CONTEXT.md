@@ -49,27 +49,47 @@ same way against Blizzard's CDN, falling back to the slot's own art when one fai
 
 Feature-based folders under `src/features/`, with `src/shared/` for cross-cutting code.
 Each game has its own folder: `src/games/lol/`, and the Warcraft games side by side in
-`src/games/wow/` (`retail/`, `forever/`), where what they share sits too. Each repeats the same layout:
+`src/games/wow/` (`retail/`, `forever/`, `classic/`), where what they share sits too. Each repeats the same layout:
 `api/` (types and calls), `assets/` (images and the modules that map them),
 `components/` (`landing/`, `view-detail/`), `constants/` (fixed data, no images),
 `hooks/` and `model/` (pure domain logic). `src/features/views/` keeps only what every
 game shares: the ladder list, the detail header, sync, the create-form row logic and
 the dialog/form styles. `src/assets/` keeps only app-wide files (logo, fonts, and the
-game switcher's icons in `game-icons/`: single-colour glyphs it paints as a CSS mask).
+game switcher's icons in `game-icons/`: single-colour glyphs it paints as a CSS mask, in
+the colour `game.ts` gives each game).
 Each game's own logo, shown on its landing, is `assets/logo.webp` in its folder.
 `src/games/wow/` itself holds what every Warcraft game uses: class and spec icons, class
 colours, the race art (`assets/races/<race>_<gender>.webp`, e.g. `nightelf_male.webp`),
 the Characters/Guild toggle of the create dialog (`components/create-mode-toggle.tsx`)
-and the ladder's toolbar: its
-name search (`components/ladder-search.tsx`, matching via `name-search.ts`, case- and
-accent-insensitive), the class filter (`icon-filter.tsx`), `ladder-toolbar.tsx`,
+and the ladder's toolbar: the class and race filters (`icon-filter.tsx`), `ladder-toolbar.tsx`,
 `ladder-no-results.tsx`, and the sortable column headers (`sort-header.tsx`, with the
-sort state in `column-sort.ts`). Each game sorts its own rows in its `model/ladder.ts`.
+sort state in `column-sort.ts`). In every game a filter takes
+several picks, which add up, and filters cross each other (`src/features/views/model/picks.ts`).
+It also holds what the Classic-era games say of a character
+the same way: the types (`api/character-types.ts`), the equipment sheet with its item
+tooltips and Wowhead's 3D model (`components/character-panel/`, told which game's content to
+load by a `WowheadEnv`), the ladder by level with what each one gained (`model/level-ladder.ts`),
+and the stats, XP and talent-build logic (`model/`). `RealmSelect`
+takes the realms to offer, as each game has its own. Each game sorts its own rows in its `model/ladder.ts`.
 Spec icons go by Retail's spec names; Forever maps the two Classic trees renamed since
 (Combat, Feral Combat). Race art goes by the character's gender (`getRaceImage`); a
 filter, which takes in both, uses one icon per race (`getRaceFilterImage`), alternating
-female and male art across races. Only Forever shows race art for now: Retail's data has
+female and male art across races. Retail doesn't show race art: its data has
 no gender, and its ladder shows none.
+WoW Classic (`classic/`) is o7gg, a site of its own, brought in with its look: a full-width table
+instead of `.page`, in plain CSS with the values its Tailwind classes stood for. A ladder follows
+one mode, Era or Hardcore, set when it is created and sent in `extraArguments`. Both share
+Blizzard's namespace, so the wrong mode isn't rejected by the backend: `constants/realms.ts` offers
+each its own realms (from Blizzard's realm status; update it by hand if Blizzard opens or closes
+one). `/data` names the realm, requests take its slug: `toRealmSlug`. Its rows go by Blizzard's
+id, because a dead Hardcore character's name can be taken again. An edit sends the `blizzardId` of
+the members that stay: the backend looks a Hardcore character up by name otherwise, and drops one
+that Blizzard no longer has.
+Its talents open in Wowhead's calculator from `model/talent-trees.json`, which
+`scripts/classic-talent-trees.mjs` regenerates. Two of its characters can be compared
+(`components/view-detail/compare/`), which no other game has.
+Guild ladders are checked with the mode, which the backend takes since its PR #184; until that is
+deployed it answers 400, so a Classic guild shows as unverified, and can still be created.
 A game must not import another game (ESLint enforces it); a Warcraft game may import
 `src/games/wow/`, and that code must not import any one Warcraft game.
 A game's URL slug and the name the backend expects in `?game=` can differ
@@ -88,7 +108,9 @@ A game's URL slug and the name the backend expects in `?game=` can differ
   `src/styles/index.css`. Games without one use the default. WoW Forever has one
   (leather and parchment, gold instead of cyan as `--beacon`, and two type families only:
   Marcellus as `--font-display` for names and titles, the system sans for the rest,
-  numbers included).
+  numbers included), and WoW Classic another (o7gg's: the only light one, so shared components
+  must take every colour from a token). Classic's also restyles a few shared classes, to look as
+  o7gg did: renaming one of them (`.view-row`, `.view-detail-header`...) means looking there too.
   It is on `<html>`, not a wrapper div, so the theme reaches Radix dialogs portalled into
   `<body>`.
 - `src/shared/api/httpClient.ts` — two request tiers:
@@ -97,11 +119,16 @@ A game's URL slug and the name the backend expects in `?game=` can differ
 - `src/features/views/hooks/` and each game's `hooks/` — one hook per **screen
   concern** (`useViewsData`, `useSyncView`; WoW: `useViewDetail`, `useCreateViewForm`,
   `useEditViewForm`, `useStaticData`; LoL: `useCreateLolViewForm`, `useEditLolViewForm`;
-  Forever: `useCreateForeverViewForm`, `useEditForeverViewForm`). Shared by every game
-  but WoW: `useLadderData` (a ladder's rows and snapshot) and `useEditEntitiesForm` (the
-  edit dialog). Saving a ladder edit is shared by all: `useSaveEntities`.
+  Forever: `useCreateForeverViewForm`, `useEditForeverViewForm`; Classic:
+  `useCreateClassicViewForm`, `useEditClassicViewForm`). Shared by every game
+  but WoW: `useLadderData` (a ladder's rows and snapshot). Editing a ladder is shared by all:
+  `useEditEntitiesForm` (the dialog) and `useSaveEntities`;
+  so are creating one (`createLadder`) and checking that an entity or a guild exists
+  (`checkEntity`, `checkGuild`), in `src/features/views/api/`.
 - `src/features/views/components/shared/` — cross-screen UI parts and their mechanics
-  (`verification-badge`, `pager`, `dialog.css` / `dialog.ts`, `form-controls.css`,
+  (`verification-badge`, `pager`, `name-search` (matching in `model/name-search.ts`, case- and
+  accent-insensitive), `form-dialog`, `edit-members-list` (searched and paged past 10),
+  `entity-rows-list` (the rows being added, scrolled past 5), `dialog.css` / `dialog.ts`, `form-controls.css`,
   `empty-state.css`). Not in `hooks/`, which is reserved for screen concerns.
 - `src/features/views/api/viewQueries.ts` — the shared query keys and fetch functions;
   game-only ones live in the game's `api/` (e.g. `wowStatic` in `games/wow/retail/api/wow-static.ts`)
@@ -175,8 +202,8 @@ realm field well inside the animation's duration.
 
 ### Dialog behaviour comes from Radix, not from us
 
-Every modal (`create-wow-view`, `edit-view`, `sync-error-dialog`, `create-lol-view`,
-`edit-lol-view`, `matchup-dialog`, `create-forever-view`, `edit-forever-view`) is
+Every modal (`form-dialog`, the frame of every game's create and edit dialogs;
+`sync-error-dialog`; `matchup-dialog`) is
 `Dialog.Root` → `Dialog.Portal` → `Dialog.Overlay` + `Dialog.Content`. Focus trap, focus
 restore, scroll lock (`react-remove-scroll`), `aria-modal`, Escape and outside-click all
 come from Radix. `dialog.css` is **look only** — it exists so they cannot drift
@@ -315,25 +342,12 @@ this.
 
 ## Decisions worth knowing
 
-### The two forms use different id strategies, on purpose
+### A character just added to a Retail ladder has a negative id
 
-This looks like an inconsistency and is not. Do not unify them.
-
-| | `useCreateViewForm` | `useEditViewForm` |
-| --- | --- | --- |
-| Type | `id: string` | `id: number` |
-| Source | `crypto.randomUUID()` | `profile.id`, or `nextTempId()` |
-
-`EditableCharacter.id` has to round-trip through `WowProfile.id`, which is the **real
-backend entity id**, so it must be a number. A character added in the edit dialog has no
-backend id yet, so it borrows a **negative** one: the backend only ever issues positives,
-which makes a collision impossible while both share a list.
-
-`CharacterRow` in the create form has no backend counterpart at all — the rows are purely
-local — so a self-contained UUID is the simpler choice.
-
-Either way the id **stays on the client**: `saveCharacters` sends name, region and realm
-only. Nothing downstream depends on its value.
+The ladder tells its rows apart by `WowProfile.id`, the **real backend entity id**. A
+character added in the edit dialog has none until it syncs, so `useEditViewForm` gives it a
+**negative** one: the backend only ever issues positives, so they cannot collide. The id
+stays on the client: the save sends name, region, realm and alias only.
 
 ### Entity verification returns three lists
 
@@ -370,7 +384,7 @@ Two constraints this creates:
 - `acceptance/features/` — what a user can do, journey by journey, written as the product
   would tell it: create a ladder, open it, delete it, see its members and a member's
   details, edit it, sync it, page through it, share it; guild ladders for the WoW games;
-  logging in. One folder per game (`wow/`, `wow-forever/`, `lol/`) and `account/` for what
+  logging in. One folder per game (`wow/`, `wow-forever/`, `wow-classic/`, `lol/`) and `account/` for what
   isn't a game's, a file per journey, the same file names in every game. A redesign should
   only cost these tests their selectors.
   - Every game proves every ladder journey in its own folder, even though the journeys
