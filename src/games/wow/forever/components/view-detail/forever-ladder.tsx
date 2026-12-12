@@ -15,8 +15,8 @@ import {
   buildLadder,
   sortLadder,
 } from '@/games/wow/forever/model/ladder.ts';
-import { matchesName } from '@/games/wow/name-search.ts';
-import { LadderSearch } from '@/games/wow/components/ladder-search.tsx';
+import { matchesName } from '@/features/views/model/name-search.ts';
+import { NameSearch } from '@/features/views/components/shared/name-search.tsx';
 import { LadderToolbar } from '@/games/wow/components/ladder-toolbar.tsx';
 import { LadderNoResults } from '@/games/wow/components/ladder-no-results.tsx';
 import { CLASS_IMAGES, getClassImageKey } from '@/games/wow/class-images.ts';
@@ -96,7 +96,9 @@ export function ForeverLadder({
   return (
     <section className="forever-ladder" aria-label="Ladder">
       <LadderToolbar
-        search={<LadderSearch value={search} onChange={filterBy(setSearch)} />}
+        search={
+          <NameSearch label="Search character" value={search} onChange={filterBy(setSearch)} />
+        }
         onClear={
           isFiltered
             ? () => {

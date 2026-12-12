@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { FormDialog } from '@/features/views/components/shared/form-dialog.tsx';
+import { EntityRowsList } from '@/features/views/components/shared/entity-rows-list.tsx';
 import { View } from '@/features/views/model/view.ts';
 import { CharacterRow } from '@/games/wow/retail/components/shared/character-row.tsx';
 import { useCreateViewForm } from '@/games/wow/retail/hooks/useCreateViewForm.ts';
@@ -51,18 +52,21 @@ export function CreateWowView({ onClose, onCreateView }: Readonly<CreateViewDial
           />
         </div>
       )}
-      {rows.map((row, index) => (
-        <CharacterRow
-          key={row.id}
-          character={row}
-          status={row.status}
-          canRemove={index < rows.length - 1}
-          isGuild={mode === 'guild'}
-          onChange={(changes) => updateRow(row.id, changes)}
-          onVerify={() => verifyRow(row.id)}
-          onRemove={() => removeRow(row.id)}
-        />
-      ))}
+
+      <EntityRowsList>
+        {rows.map((row, index) => (
+          <CharacterRow
+            key={row.id}
+            character={row}
+            status={row.status}
+            canRemove={index < rows.length - 1}
+            isGuild={mode === 'guild'}
+            onChange={(changes) => updateRow(row.id, changes)}
+            onVerify={() => verifyRow(row.id)}
+            onRemove={() => removeRow(row.id)}
+          />
+        ))}
+      </EntityRowsList>
 
       {mode === 'guild' && <p className="form-hint">The whole roster is pulled in for you.</p>}
 

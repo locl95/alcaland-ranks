@@ -10,8 +10,8 @@ import { characterKey } from '@/games/wow/retail/utils.ts';
 import { LadderRow } from './ladder-row.tsx';
 import { Pager } from '@/features/views/components/shared/pager.tsx';
 import { passesPicks } from '@/features/views/model/picks.ts';
-import { matchesName } from '@/games/wow/name-search.ts';
-import { LadderSearch } from '@/games/wow/components/ladder-search.tsx';
+import { matchesName } from '@/features/views/model/name-search.ts';
+import { NameSearch } from '@/features/views/components/shared/name-search.tsx';
 import { LadderToolbar } from '@/games/wow/components/ladder-toolbar.tsx';
 import { LadderNoResults } from '@/games/wow/components/ladder-no-results.tsx';
 import { IconFilter } from '@/games/wow/components/icon-filter.tsx';
@@ -100,7 +100,11 @@ export const CharacterLadder = memo(function CharacterLadder({
         </button>
         {/* The class filters the dungeons too, so it stays when the ladder is folded. */}
         <LadderToolbar
-          search={isLadderOpen && <LadderSearch value={search} onChange={filterBy(setSearch)} />}
+          search={
+            isLadderOpen && (
+              <NameSearch label="Search character" value={search} onChange={filterBy(setSearch)} />
+            )
+          }
           onClear={pickedClasses.length > 0 ? () => filterBy(onPickClasses)([]) : null}
         >
           <IconFilter

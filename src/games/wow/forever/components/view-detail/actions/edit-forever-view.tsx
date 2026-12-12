@@ -1,4 +1,5 @@
 import { FormDialog } from '@/features/views/components/shared/form-dialog.tsx';
+import { EntityRowsList } from '@/features/views/components/shared/entity-rows-list.tsx';
 import { EditMembersList } from '@/features/views/components/shared/edit-members-list.tsx';
 import {
   CharacterRef,
@@ -49,17 +50,19 @@ export function EditForeverView({ characters, onClose, onSave }: Readonly<EditFo
 
       <div className="form-field">
         <label className="form-label">Add characters</label>
-        {rows.map((row, index) => (
-          <CharacterRow
-            key={row.id}
-            character={row}
-            status={row.status}
-            canRemove={index < rows.length - 1}
-            onChange={(changes) => updateRow(row.id, changes)}
-            onVerify={() => verifyRow(row.id)}
-            onRemove={() => removeRow(row.id)}
-          />
-        ))}
+        <EntityRowsList>
+          {rows.map((row, index) => (
+            <CharacterRow
+              key={row.id}
+              character={row}
+              status={row.status}
+              canRemove={index < rows.length - 1}
+              onChange={(changes) => updateRow(row.id, changes)}
+              onVerify={() => verifyRow(row.id)}
+              onRemove={() => removeRow(row.id)}
+            />
+          ))}
+        </EntityRowsList>
       </div>
 
       {errorMessage && <p className="form-error">{errorMessage}</p>}

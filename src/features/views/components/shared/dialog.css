@@ -82,6 +82,8 @@
   max-width: 27rem;
   padding: 1.5rem;
   overflow-y: auto;
+  /* The height of the sticky footer: what scrolls into view stops above it. */
+  scroll-padding-bottom: 5.25rem;
 }
 
 .dialog-header {
@@ -110,6 +112,15 @@
   gap: 0.75rem;
   justify-content: flex-end;
   margin-top: 1.5rem;
+}
+
+/* A dialog taller than the screen scrolls under its button, which stays in sight. */
+.dialog-form .dialog-footer {
+  position: sticky;
+  bottom: -0.75rem;
+  margin: 0.75rem 0 -0.75rem;
+  padding: 0.75rem 0;
+  background: var(--panel);
 }
 
 @media (max-width: 640px) {

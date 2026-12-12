@@ -61,9 +61,7 @@ Each game's own logo, shown on its landing, is `assets/logo.webp` in its folder.
 `src/games/wow/` itself holds what every Warcraft game uses: class and spec icons, class
 colours, the race art (`assets/races/<race>_<gender>.webp`, e.g. `nightelf_male.webp`),
 the Characters/Guild toggle of the create dialog (`components/create-mode-toggle.tsx`)
-and the ladder's toolbar: its
-name search (`components/ladder-search.tsx`, matching via `name-search.ts`, case- and
-accent-insensitive), the class and race filters (`icon-filter.tsx`), `ladder-toolbar.tsx`,
+and the ladder's toolbar: the class and race filters (`icon-filter.tsx`), `ladder-toolbar.tsx`,
 `ladder-no-results.tsx`, and the sortable column headers (`sort-header.tsx`, with the
 sort state in `column-sort.ts`). In every game a filter takes
 several picks, which add up, and filters cross each other (`src/features/views/model/picks.ts`).
@@ -128,7 +126,9 @@ A game's URL slug and the name the backend expects in `?game=` can differ
   so are creating one (`createLadder`) and checking that an entity or a guild exists
   (`checkEntity`, `checkGuild`), in `src/features/views/api/`.
 - `src/features/views/components/shared/` — cross-screen UI parts and their mechanics
-  (`verification-badge`, `pager`, `form-dialog`, `dialog.css` / `dialog.ts`, `form-controls.css`,
+  (`verification-badge`, `pager`, `name-search` (matching in `model/name-search.ts`, case- and
+  accent-insensitive), `form-dialog`, `edit-members-list` (searched and paged past 10),
+  `entity-rows-list` (the rows being added, scrolled past 5), `dialog.css` / `dialog.ts`, `form-controls.css`,
   `empty-state.css`). Not in `hooks/`, which is reserved for screen concerns.
 - `src/features/views/api/viewQueries.ts` — the shared query keys and fetch functions;
   game-only ones live in the game's `api/` (e.g. `wowStatic` in `games/wow/retail/api/wow-static.ts`)

@@ -1,0 +1,23 @@
+/* No transform here: it would misplace the fixed-position realm list (see dialog.css). */
+.entity-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  /* Five rows and a bit of the sixth, which tells there are more. */
+  max-height: 14rem;
+  overflow-y: auto;
+  /* Room for the fields' focus ring, which the scroll would cut. */
+  padding: 3px;
+  margin: -3px;
+}
+
+/* A row takes two lines there: set them apart. */
+@media (max-width: 640px) {
+  .entity-rows {
+    gap: 0.875rem;
+  }
+}
+
+.entity-rows > * {
+  flex-shrink: 0;
+}

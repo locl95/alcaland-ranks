@@ -16,8 +16,8 @@ import {
   sortLadder,
   toggleSort,
 } from '@/games/wow/classic/model/ladder.ts';
-import { matchesName } from '@/games/wow/name-search.ts';
-import { LadderSearch } from '@/games/wow/components/ladder-search.tsx';
+import { matchesName } from '@/features/views/model/name-search.ts';
+import { NameSearch } from '@/features/views/components/shared/name-search.tsx';
 import { LadderNoResults } from '@/games/wow/components/ladder-no-results.tsx';
 import { LadderToolbar } from '@/games/wow/components/ladder-toolbar.tsx';
 import { IconFilter } from '@/games/wow/components/icon-filter.tsx';
@@ -104,7 +104,9 @@ export function ClassicLadder({
   return (
     <section className="classic-ladder" aria-label="Ladder">
       <LadderToolbar
-        search={<LadderSearch value={search} onChange={filterBy(setSearch)} />}
+        search={
+          <NameSearch label="Search character" value={search} onChange={filterBy(setSearch)} />
+        }
         onClear={
           isFiltered
             ? () => {

@@ -63,6 +63,45 @@ test.describe("a ladder dialog's realm list", () => {
       await mockViewDetailApis(page);
     });
 
+    test('adding many characters scrolls their rows, with the empty one in sight and its realm list in place', async ({
+      page,
+    }) => {
+      await mockOwnViews(page, [makeSimpleView(VALID_VIEW_ID, 'My Ladder')]);
+
+      await page.goto('/');
+      await page.getByText('My Ladder').click();
+      await page.getByRole('button', { name: 'Edit' }).click();
+      const dialog = page.getByRole('dialog');
+      const addCharacter = async (name: string) => {
+        await dialog.getByPlaceholder('Name').last().fill(name);
+        await dialog.getByLabel('Realm').last().fill('silvermoon');
+        await page.getByRole('option', { name: 'Silvermoon' }).click();
+        await dialog.getByRole('button', { name: 'Add', exact: true }).click();
+      };
+
+      await page.setViewportSize({ width: 1200, height: 560 });
+      for (const name of ['Uno', 'Dos', 'Tres', 'Cuatro', 'Cinco']) await addCharacter(name);
+      const before = await dialog.boundingBox();
+      for (const name of ['Seis', 'Siete', 'Ocho']) await addCharacter(name);
+      const after = await dialog.boundingBox();
+
+      expect(after?.height).toBe(before?.height);
+      const save = dialog.getByRole('button', { name: 'Save' });
+      await expect(save).toBeInViewport({ ratio: 1 });
+      // Save stays over the end of a tall dialog: it must not cover the row.
+      const name = (await dialog.getByPlaceholder('Name').last().boundingBox())!;
+      expect(name.y + name.height).toBeLessThanOrEqual((await save.boundingBox())!.y);
+      const realm = dialog.getByLabel('Realm').last();
+      await realm.fill('sa');
+      const input = (await realm.boundingBox())!;
+      const list = (await page.getByRole('listbox').boundingBox())!;
+      expect(Math.abs(list.x - input.x)).toBeLessThan(2);
+      const gap =
+        list.y > input.y ? list.y - (input.y + input.height) : input.y - (list.y + list.height);
+      expect(gap).toBeGreaterThanOrEqual(0);
+      expect(gap).toBeLessThan(12);
+    });
+
     test('edit: opening the realm list does not resize the dialog or show scrollbars', async ({
       page,
     }) => {

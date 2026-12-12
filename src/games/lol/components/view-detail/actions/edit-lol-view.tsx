@@ -1,4 +1,5 @@
 import { FormDialog } from '@/features/views/components/shared/form-dialog.tsx';
+import { EntityRowsList } from '@/features/views/components/shared/entity-rows-list.tsx';
 import { EditMembersList } from '@/features/views/components/shared/edit-members-list.tsx';
 import { RiotId } from '@/games/lol/model/riot-id.ts';
 import { useEditLolViewForm } from '@/games/lol/hooks/useEditLolViewForm.ts';
@@ -43,17 +44,19 @@ export function EditLolView({ players, onClose, onSave }: Readonly<EditLolViewPr
 
       <div className="form-field">
         <label className="form-label">Add players</label>
-        {rows.map((row, index) => (
-          <RiotIdRow
-            key={row.id}
-            riotId={row.riotId}
-            status={row.status}
-            canRemove={index < rows.length - 1}
-            onChange={(riotId) => updateRow(row.id, riotId)}
-            onVerify={() => verifyRow(row.id)}
-            onRemove={() => removeRow(row.id)}
-          />
-        ))}
+        <EntityRowsList>
+          {rows.map((row, index) => (
+            <RiotIdRow
+              key={row.id}
+              riotId={row.riotId}
+              status={row.status}
+              canRemove={index < rows.length - 1}
+              onChange={(riotId) => updateRow(row.id, riotId)}
+              onVerify={() => verifyRow(row.id)}
+              onRemove={() => removeRow(row.id)}
+            />
+          ))}
+        </EntityRowsList>
       </div>
 
       {errorMessage && <p className="form-error">{errorMessage}</p>}
