@@ -7,6 +7,8 @@ interface DungeonGridProps {
   profiles: WowProfile[];
   cachedProfiles: WowProfile[];
   season: Season;
+  /** Only this class is listed; '' for all of them. */
+  characterClass: string;
 }
 
 function getCharacterScoresForDungeon(
@@ -33,21 +35,30 @@ export const DungeonGrid = memo(function DungeonGrid({
   profiles,
   cachedProfiles,
   season,
+  characterClass,
 }: Readonly<DungeonGridProps>) {
   const dungeonData = useMemo(
     () =>
       season.dungeons.map((dungeon) => {
         const characterScores = getCharacterScoresForDungeon(profiles, dungeon.shortName);
-        return { dungeon, characterScores, winningRun: getWinningRun(characterScores) };
+        return {
+          dungeon,
+          characterScores: characterScores.filter(
+            ({ character }) => !characterClass || character.class === characterClass,
+          ),
+          // The best of the whole ladder, so a filtered dungeon doesn't crown the best of a class.
+          winningRun: getWinningRun(characterScores),
+        };
       }),
-    [profiles, season.dungeons],
+    [profiles, season.dungeons, characterClass],
   );
 
   return (
     <div className="dungeon-grid">
       {dungeonData.map(({ dungeon, characterScores, winningRun }) => (
         <DungeonCard
-          key={dungeon.dungeonId}
+          // A new class starts from its first page.
+          key={`${dungeon.dungeonId}-${characterClass}`}
           dungeon={dungeon}
           characterScores={characterScores}
           winningRun={winningRun}

@@ -34,6 +34,28 @@ test.describe('WoW ladder detail', () => {
     await expect(page.getByText('Siege of Boralus')).toBeVisible();
   });
 
+  test('picking a class in the ladder filters the dungeons too', async ({ page }) => {
+    const { viewName, data } = makeLadder(4);
+    const classes = ['Mage', 'Paladin', 'Mage', 'Paladin'];
+    await page.route(`${API}/views/${VALID_VIEW_ID}/data`, (route) =>
+      route.fulfill({
+        json: { viewName, data: data.map((c, i) => ({ ...c, class: classes[i] })) },
+      }),
+    );
+    await page.goto(`/wow/${VALID_VIEW_ID}`);
+    const dungeon = page.locator('.dungeon-card');
+
+    await page.getByRole('button', { name: 'Mage', exact: true }).click();
+
+    await expect(page.locator('.ladder-character-name')).toHaveText(['Char1', 'Char3']);
+    await expect(dungeon.locator('.character-run-name')).toHaveText(['Char3', 'Char1']);
+    // The best run of the dungeon is Char4's, a Paladin.
+    await expect(dungeon.locator('.crown-icon')).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Mage', exact: true }).click();
+    await expect(dungeon.locator('.character-run-name')).toHaveCount(4);
+  });
+
   test('the ladder and each dungeon card page independently', async ({ page }) => {
     await page.route(`${API}/views/${VALID_VIEW_ID}/data`, (route) =>
       route.fulfill({ json: makeLadder(15) }),

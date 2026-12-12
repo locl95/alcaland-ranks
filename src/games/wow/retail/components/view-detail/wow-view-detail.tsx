@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Edit } from 'lucide-react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useViewDetail } from '@/games/wow/retail/hooks/useViewDetail.ts';
+import { useClassFilter } from '@/games/wow/retail/hooks/useClassFilter.ts';
 import { useSyncView } from '@/features/views/hooks/useSyncView.ts';
 import { useGame } from '@/shared/game/game.ts';
 import { CharacterLadder } from './character-ladder/character-ladder.tsx';
@@ -35,6 +36,7 @@ export function WowViewDetail() {
   } = useViewDetail(viewId);
 
   const sync = useSyncView(viewId);
+  const { classes, characterClass, pickClass } = useClassFilter(profiles);
 
   useEffect(() => {
     if (viewId && !isViewIdValid) {
@@ -89,9 +91,17 @@ export function WowViewDetail() {
               pendingStatuses={pendingStatuses}
               cachedCharacters={cachedProfiles}
               season={season}
+              classes={classes}
+              characterClass={characterClass}
+              onPickClass={pickClass}
             />
             {season && (
-              <DungeonGrid profiles={profiles} cachedProfiles={cachedProfiles} season={season} />
+              <DungeonGrid
+                profiles={profiles}
+                cachedProfiles={cachedProfiles}
+                season={season}
+                characterClass={characterClass}
+              />
             )}
           </>
         )}

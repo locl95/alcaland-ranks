@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
 import { DungeonGrid } from './dungeon-grid.tsx';
 import { MythicPlusBestRun, WowProfile, Season } from '@/games/wow/retail/api/wow-types.ts';
@@ -23,8 +24,17 @@ const makeProfile = (id: number, name: string, bestRun?: MythicPlusBestRun): Wow
 
 const rowText = () => screen.getAllByTestId(/^run-/).map((row) => row.textContent);
 
-const renderGrid = (profiles: WowProfile[]) =>
-  render(<DungeonGrid profiles={profiles} cachedProfiles={[]} season={season} />);
+const gridOf = (profiles: WowProfile[], characterClass = '') => (
+  <DungeonGrid
+    profiles={profiles}
+    cachedProfiles={[]}
+    season={season}
+    characterClass={characterClass}
+  />
+);
+
+const renderGrid = (profiles: WowProfile[], characterClass?: string) =>
+  render(gridOf(profiles, characterClass));
 
 describe('DungeonGrid', () => {
   it('sorts each dungeon by its own score, then by clear time', () => {
@@ -46,5 +56,30 @@ describe('DungeonGrid', () => {
 
     expect(screen.getAllByTestId(/^run-/)).toHaveLength(10);
     expect(rowText()[0]).toBe('Char15 *');
+  });
+
+  it('lists only the picked class, without crowning its best run as the dungeon best', () => {
+    const mage = { ...makeProfile(1, 'Jaina', makeBestRun(200, 1000)), class: 'Mage' };
+    const slowMage = { ...makeProfile(2, 'Khadgar', makeBestRun(100, 1000)), class: 'Mage' };
+    const paladin = { ...makeProfile(3, 'Uther', makeBestRun(300, 1000)), class: 'Paladin' };
+
+    const { rerender } = renderGrid([mage, slowMage, paladin], 'Mage');
+    expect(rowText()).toEqual(['Jaina', 'Khadgar']);
+
+    rerender(gridOf([mage, slowMage, paladin], 'Paladin'));
+    expect(rowText()).toEqual(['Uther *']);
+  });
+
+  it('goes back to the first page when the class changes', async () => {
+    const mages = Array.from({ length: 15 }, (_, i) => ({
+      ...makeProfile(i + 1, `Mage${i + 1}`, makeBestRun(300 - i, 1000)),
+      class: 'Mage',
+    }));
+    const { rerender } = renderGrid(mages);
+    await userEvent.click(screen.getByRole('button', { name: 'Next page' }));
+    expect(rowText()[0]).toBe('Mage11');
+
+    rerender(gridOf(mages, 'Mage'));
+    expect(rowText()[0]).toBe('Mage1 *');
   });
 });

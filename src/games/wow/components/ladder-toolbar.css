@@ -15,3 +15,8 @@
     align-items: stretch;
   }
 }
+
+/* Nothing to filter by: no gap left for it. */
+.ladder-toolbar:empty {
+  display: none;
+}

@@ -24,6 +24,10 @@ interface CharacterLadderProps {
   pendingStatuses: Map<string, EntityStatus>;
   cachedCharacters: WowProfile[];
   season: Season | null;
+  classes: string[];
+  /** The class picked, or '' for all of them. */
+  characterClass: string;
+  onPickClass: (characterClass: string) => void;
 }
 
 export const CharacterLadder = memo(function CharacterLadder({
@@ -31,6 +35,9 @@ export const CharacterLadder = memo(function CharacterLadder({
   pendingStatuses,
   cachedCharacters,
   season,
+  classes,
+  characterClass,
+  onPickClass,
 }: Readonly<CharacterLadderProps>) {
   const [isLadderOpen, setIsLadderOpen] = useState(true);
   const sortedCharacters = useMemo(
@@ -43,18 +50,7 @@ export const CharacterLadder = memo(function CharacterLadder({
   );
 
   const [search, setSearch] = useState('');
-  const [pickedClass, setPickedClass] = useState('');
   const [sort, setSort] = useState<LadderSort>(DEFAULT_SORT);
-  // The options come from the ladder itself; a character still syncing has no class yet.
-  const classes = useMemo(
-    () =>
-      [...new Set(characters.filter((c) => c.score !== null).map((c) => c.class))].sort((a, b) =>
-        a.localeCompare(b),
-      ),
-    [characters],
-  );
-  // A pick the ladder no longer has (its last character was removed) stops filtering.
-  const characterClass = classes.includes(pickedClass) ? pickedClass : '';
   // Each character keeps its real standing, so a filtered or sorted row still shows its rank and movement.
   const visibleCharacters = useMemo(
     () =>
@@ -100,18 +96,17 @@ export const CharacterLadder = memo(function CharacterLadder({
             Ladder
           </span>
         </button>
-        {isLadderOpen && (
-          <LadderToolbar>
-            <IconFilter
-              label="Class"
-              options={classes}
-              iconOf={(c) => CLASS_IMAGES[getClassImageKey(c)]}
-              value={characterClass}
-              onChange={filterBy(setPickedClass)}
-            />
-            <LadderSearch value={search} onChange={filterBy(setSearch)} />
-          </LadderToolbar>
-        )}
+        {/* The class filters the dungeons too, so it stays when the ladder is folded. */}
+        <LadderToolbar>
+          <IconFilter
+            label="Class"
+            options={classes}
+            iconOf={(c) => CLASS_IMAGES[getClassImageKey(c)]}
+            value={characterClass}
+            onChange={filterBy(onPickClass)}
+          />
+          {isLadderOpen && <LadderSearch value={search} onChange={filterBy(setSearch)} />}
+        </LadderToolbar>
         {isLadderOpen ? (
           <ChevronUp className="chevron-icon ladder-header-chevron" aria-hidden={true} />
         ) : (
